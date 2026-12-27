@@ -1,0 +1,8 @@
+# Downloaded by each workflow's test/get-data.py
+data/
+
+# Made by runs
+work/
+results/
+outputs.json
+__pycache__/

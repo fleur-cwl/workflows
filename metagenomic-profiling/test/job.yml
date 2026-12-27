@@ -1,0 +1,25 @@
+# The test data as a job file, for runners without samplesheets
+samples:
+  - id: even
+    r1: {class: File, path: data/reads/even_R1.fastq.gz}
+    r2: {class: File, path: data/reads/even_R2.fastq.gz}
+  - id: log
+    r1: {class: File, path: data/reads/log_R1.fastq.gz}
+    r2: {class: File, path: data/reads/log_R2.fastq.gz}
+genomes:
+  - {class: File, path: data/genomes/Bacillus_subtilis.fasta.gz}
+  - {class: File, path: data/genomes/Bacillus_velezensis.fasta.gz}
+  - {class: File, path: data/genomes/Cryptococcus_neoformans.fasta.gz}
+  - {class: File, path: data/genomes/Enterococcus_faecalis.fasta.gz}
+  - {class: File, path: data/genomes/Enterococcus_faecium.fasta.gz}
+  - {class: File, path: data/genomes/Escherichia_coli.fasta.gz}
+  - {class: File, path: data/genomes/Escherichia_fergusonii.fasta.gz}
+  - {class: File, path: data/genomes/Klebsiella_pneumoniae.fasta.gz}
+  - {class: File, path: data/genomes/Lactobacillus_fermentum.fasta.gz}
+  - {class: File, path: data/genomes/Listeria_innocua.fasta.gz}
+  - {class: File, path: data/genomes/Listeria_monocytogenes.fasta.gz}
+  - {class: File, path: data/genomes/Pseudomonas_aeruginosa.fasta.gz}
+  - {class: File, path: data/genomes/Saccharomyces_cerevisiae.fasta.gz}
+  - {class: File, path: data/genomes/Salmonella_enterica.fasta.gz}
+  - {class: File, path: data/genomes/Staphylococcus_aureus.fasta.gz}
+  - {class: File, path: data/genomes/Staphylococcus_epidermidis.fasta.gz}

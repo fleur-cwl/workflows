@@ -1,0 +1,31 @@
+# How to compare profiles.tsv with published-composition.tsv
+schema_version: "1.0"
+metadata:
+  id: org.fleur-cwl.metagenomic-profiling.published
+  revision: "1.0.0"
+  title: Metagenomic profiles against the published composition
+  description: Abundances may differ from the published ones by up to half
+fields:
+  record_key: [sample, genome]
+  in_scope: [sample, genome, sequence_abundance]
+  definitions:
+    sample:
+      source_fields: {reference: sample, query: sample}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    genome:
+      source_fields: {reference: genome, query: genome}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    sequence_abundance:
+      source_fields: {reference: sequence_abundance, query: sequence_abundance}
+      required: {reference: true, query: true}
+      logical_type: decimal
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator:
+        name: numeric_tolerance
+        parameters: {relative_tolerance: "0.5"}

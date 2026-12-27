@@ -1,0 +1,47 @@
+# How to compare profiles.tsv with expected-profiles.tsv
+schema_version: "1.0"
+metadata:
+  id: org.fleur-cwl.metagenomic-profiling.expected
+  revision: "1.0.0"
+  title: Metagenomic profiles against an earlier run
+  description: Every value must be within 1% of the earlier one
+fields:
+  record_key: [sample, genome]
+  in_scope: [sample, genome, sequence_abundance, taxonomic_abundance, adjusted_ani]
+  definitions:
+    sample:
+      source_fields: {reference: sample, query: sample}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    genome:
+      source_fields: {reference: genome, query: genome}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    sequence_abundance:
+      source_fields: {reference: sequence_abundance, query: sequence_abundance}
+      required: {reference: true, query: true}
+      logical_type: decimal
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator:
+        name: numeric_tolerance
+        parameters: {relative_tolerance: "0.01"}
+    taxonomic_abundance:
+      source_fields: {reference: taxonomic_abundance, query: taxonomic_abundance}
+      required: {reference: true, query: true}
+      logical_type: decimal
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator:
+        name: numeric_tolerance
+        parameters: {relative_tolerance: "0.01"}
+    adjusted_ani:
+      source_fields: {reference: adjusted_ani, query: adjusted_ani}
+      required: {reference: true, query: true}
+      logical_type: decimal
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator:
+        name: numeric_tolerance
+        parameters: {relative_tolerance: "0.01"}

@@ -1,0 +1,3 @@
+id,r1,r2
+even,data/reads/even_R1.fastq.gz,data/reads/even_R2.fastq.gz
+log,data/reads/log_R1.fastq.gz,data/reads/log_R2.fastq.gz

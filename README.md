@@ -1,0 +1,25 @@
+# Workflows
+
+Example bioinformatics workflows in [CWL](https://www.commonwl.org/), made to
+run with [Fleur](https://github.com/fleur-cwl/fleur). Each has its own
+documentation, a small test dataset from public data, and a check of the
+results against known answers.
+
+| Workflow | What it does | Test data |
+|---|---|---|
+| [metagenomic-profiling](metagenomic-profiling/) | Which organisms are in a metagenomic sample, and how much of each (fastp, sylph) | Two ZymoBIOMICS mock communities, 250,000 read pairs each |
+
+## Requirements
+
+- [Fleur](https://fleur-cwl.github.io/fleur/install/)
+- Docker or Apptainer: the tools run in containers from
+  [BioContainers](https://biocontainers.pro/), downloaded when first used
+- Python 3.8 or later, for the scripts that download the test data and check
+  the results
+
+The workflows are standard CWL v1.2, so other CWL runners can run them too.
+
+## Licence
+
+[MIT](LICENSE). The tools that the workflows run, and the test data that the
+scripts download, have licences of their own.
