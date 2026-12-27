@@ -1,0 +1,31 @@
+sample	kind	name	published_name
+klebsiella	resistance gene	blaNDM-1	NDM-1
+klebsiella	resistance gene	blaCTX-M-15	CTX-M-15
+klebsiella	resistance gene	blaSHV-187	SHV-11 (pKpn2146b)
+klebsiella	resistance gene	blaSHV-158	SHV-11 (chromosome)
+klebsiella	resistance gene	blaTEM-1	TEM-1
+klebsiella	resistance gene	blaCMY-6	CMY-6
+klebsiella	resistance gene	blaOXA-1	OXA-1
+klebsiella	resistance gene	aac(3)-IIe	AAC(3)-IIe
+klebsiella	resistance gene	aac(6')-Ib11	AAC(6')-Ib (43)
+klebsiella	resistance gene	aac(6')-Ib-AKT	AAC(6')-Ib (1)
+klebsiella	resistance gene	aac(6')-Ib-D181Y	AAC(6')-Ib-cr (29)
+klebsiella	resistance gene	aadA2	ANT(3'')-Ia
+klebsiella	resistance gene	aph(3'')-Ib	APH(3'')-Ib (StrA)
+klebsiella	resistance gene	aph(6)-Id	APH(6)-Id (StrB)
+klebsiella	resistance gene	sul1	Sul1
+klebsiella	resistance gene	sul2	Sul2
+klebsiella	resistance gene	rmtC	RmtC
+klebsiella	resistance gene	dfrA14	DfrA14
+klebsiella	resistance gene	qnrB9	QnrB9
+klebsiella	resistance gene	mph(A)	Mph(A)
+klebsiella	resistance gene	fosA6	FosA
+klebsiella	resistance gene	oqxA	OqxAB
+klebsiella	resistance gene	oqxB	OqxAB
+klebsiella	resistance gene	tet(A)	TetA(A)
+klebsiella	plasmid type	IncA/C2_1	IncA/C
+klebsiella	plasmid type	IncFIA(HI1)_1_HI1	IncFIA
+klebsiella	plasmid type	IncFIB(K)_1_Kpn3	IncFIB
+klebsiella	plasmid type	IncFII_1_pKP91	IncFIIA
+klebsiella	plasmid type	IncR_1	IncR
+klebsiella	plasmid type	Col(pHAD28)_1	ColE1

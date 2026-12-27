@@ -1,0 +1,3 @@
+sample	mlst_scheme	sequence_type	mlst_status	mlst_also_fits	length	contigs	n50	gc_percent	genome_fraction	misassemblies	resistance_genes	plasmid_types
+ecoli	ecoli_achtman_4	10	PERFECT	-	4571807	84	130885	50.74	98.464	3	1	0
+klebsiella	klebsiella	11	PERFECT	-	5683051	96	270421	57.02	98.267	0	23	7

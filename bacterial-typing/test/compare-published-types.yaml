@@ -1,0 +1,29 @@
+# How to compare summary.tsv with published-types.tsv
+schema_version: "1.0"
+metadata:
+  id: org.fleur-cwl.bacterial-typing.published-types
+  revision: "1.0.0"
+  title: Sequence types against the published ones
+  description: The same scheme and sequence type
+fields:
+  record_key: [sample]
+  in_scope: [sample, mlst_scheme, sequence_type]
+  definitions:
+    sample:
+      source_fields: {reference: sample, query: sample}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    mlst_scheme:
+      source_fields: {reference: mlst_scheme, query: mlst_scheme}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    sequence_type:
+      source_fields: {reference: sequence_type, query: sequence_type}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}

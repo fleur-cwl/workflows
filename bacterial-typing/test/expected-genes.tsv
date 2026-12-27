@@ -1,0 +1,32 @@
+sample	kind	name	copies	identity	coverage	resistance
+ecoli	resistance gene	blaEC-19	1	97.97	100.00	CEPHALOSPORIN
+klebsiella	resistance gene	aac(3)-IIe	1	99.77	100.00	GENTAMICIN
+klebsiella	resistance gene	aac(6')-Ib-AKT	1	100.00	88.11	AMIKACIN;KANAMYCIN;TOBRAMYCIN
+klebsiella	resistance gene	aadA2	1	100.00	100.00	STREPTOMYCIN
+klebsiella	resistance gene	aph(3'')-Ib	1	99.88	99.88	STREPTOMYCIN
+klebsiella	resistance gene	aph(6)-Id	1	100.00	100.00	STREPTOMYCIN
+klebsiella	resistance gene	blaCMY-6	1	100.00	100.00	CEPHALOSPORIN
+klebsiella	resistance gene	blaCTX-M-15	1	100.00	100.00	CEPHALOSPORIN
+klebsiella	resistance gene	blaNDM-1	1	100.00	100.00	CARBAPENEM
+klebsiella	resistance gene	blaOXA-1	1	100.00	100.00	CEPHALOSPORIN
+klebsiella	resistance gene	blaSHV-155	1	100.00	92.22	BETA-LACTAM
+klebsiella	resistance gene	blaTEM-1	1	100.00	100.00	BETA-LACTAM
+klebsiella	resistance gene	ble-MBL	1	100.00	100.00	BLEOMYCIN
+klebsiella	resistance gene	dfrA14	1	100.00	100.00	TRIMETHOPRIM
+klebsiella	resistance gene	fosA6	1	98.81	100.00	FOSFOMYCIN
+klebsiella	resistance gene	mph(A)	1	99.67	100.00	AZITHROMYCIN;ERYTHROMYCIN;SPIRAMYCIN;TELITHROMYCIN
+klebsiella	resistance gene	mrx(A)	1	100.00	100.00	AZITHROMYCIN;ERYTHROMYCIN;SPIRAMYCIN;TELITHROMYCIN
+klebsiella	resistance gene	oqxA	1	100.00	100.00	NITROFURANTOIN;PHENICOL;QUINOLONE;TIGECYCLINE
+klebsiella	resistance gene	oqxB	1	100.00	100.00	NITROFURANTOIN;PHENICOL;QUINOLONE;TIGECYCLINE
+klebsiella	resistance gene	qnrB9	1	99.69	100.00	QUINOLONE
+klebsiella	resistance gene	rmtC	1	100.00	100.00	AMINOGLYCOSIDE
+klebsiella	resistance gene	sul1	1	100.00	100.00	SULFONAMIDE
+klebsiella	resistance gene	sul2	1	100.00	100.00	SULFONAMIDE
+klebsiella	resistance gene	tet(A)	1	100.00	100.00	TETRACYCLINE
+klebsiella	plasmid type	Col(pHAD28)_1	1	93.13	100.00	
+klebsiella	plasmid type	IncA/C2_1	1	100.00	100.00	
+klebsiella	plasmid type	IncFIA(HI1)_1_HI1	1	98.45	99.74	
+klebsiella	plasmid type	IncFIB(K)_1_Kpn3	1	100.00	100.00	
+klebsiella	plasmid type	IncFII(pAR0022)_1	1	81.42	98.64	
+klebsiella	plasmid type	IncFII_1_pKP91	1	87.03	100.00	
+klebsiella	plasmid type	IncR_1	1	100.00	100.00	

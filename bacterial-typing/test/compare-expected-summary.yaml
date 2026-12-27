@@ -1,0 +1,79 @@
+# How to compare summary.tsv with expected-summary.tsv
+schema_version: "1.0"
+metadata:
+  id: org.fleur-cwl.bacterial-typing.expected-summary
+  revision: "1.0.0"
+  title: Isolates against an earlier run
+  description: Assembly statistics within 5%; everything else the same
+fields:
+  record_key: [sample]
+  in_scope: [sample, mlst_scheme, sequence_type, mlst_status, length, n50, gc_percent, genome_fraction, resistance_genes, plasmid_types]
+  definitions:
+    sample:
+      source_fields: {reference: sample, query: sample}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    mlst_scheme:
+      source_fields: {reference: mlst_scheme, query: mlst_scheme}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    sequence_type:
+      source_fields: {reference: sequence_type, query: sequence_type}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    mlst_status:
+      source_fields: {reference: mlst_status, query: mlst_status}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    length:
+      source_fields: {reference: length, query: length}
+      required: {reference: true, query: true}
+      logical_type: decimal
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator:
+        name: numeric_tolerance
+        parameters: {relative_tolerance: "0.05"}
+    n50:
+      source_fields: {reference: n50, query: n50}
+      required: {reference: true, query: true}
+      logical_type: decimal
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator:
+        name: numeric_tolerance
+        parameters: {relative_tolerance: "0.05"}
+    gc_percent:
+      source_fields: {reference: gc_percent, query: gc_percent}
+      required: {reference: true, query: true}
+      logical_type: decimal
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator:
+        name: numeric_tolerance
+        parameters: {relative_tolerance: "0.05"}
+    genome_fraction:
+      source_fields: {reference: genome_fraction, query: genome_fraction}
+      required: {reference: true, query: true}
+      logical_type: decimal
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator:
+        name: numeric_tolerance
+        parameters: {relative_tolerance: "0.05"}
+    resistance_genes:
+      source_fields: {reference: resistance_genes, query: resistance_genes}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    plasmid_types:
+      source_fields: {reference: plasmid_types, query: plasmid_types}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
