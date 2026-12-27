@@ -1,0 +1,10 @@
+{
+  "workflow": "bacterial-typing.cwl",
+  "planned_isolates": 24,
+  "confidence": 0.95,
+  "measures": [
+    {"id": "type",   "title": "Sequence type is right",     "goal": 0.75},
+    {"id": "missed", "title": "No resistance gene missed",  "goal": 0.75},
+    {"id": "extra",  "title": "No unexpected resistance gene", "goal": 0.75}
+  ]
+}
