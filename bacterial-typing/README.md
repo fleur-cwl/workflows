@@ -143,6 +143,12 @@ similar copies, and its exact name may be off. It matters here: one of the three
 to quinolones. Long reads tell the copies apart: see
 [nanopore-assembly](../nanopore-assembly/), with the same strain.
 
+## Building up evidence
+
+[validation](validation/) shows how evidence that the workflow gets the right
+answers can be built up, a batch at a time, with 24 isolates that have finished
+genomes. It is a demonstration, not a validation.
+
 ## Other CWL runners
 
 `test/job.yml` has the test data as a job file:

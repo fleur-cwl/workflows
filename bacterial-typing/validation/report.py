@@ -325,7 +325,7 @@ def main():
     if not a["points"]:
         sys.exit("There are no results of the planned isolates yet.")
     last = a["points"][-1]
-    print(f"{last['n']} of {plan['planned_isolates']} isolates, {len(a['points'])} runs")
+    print(f"{last['n']} of {plan['planned_isolates']} isolates, {len(a['points'])} run{'s' if len(a['points']) > 1 else ''}")
     for m in plan["measures"]:
         k, low, high = last[m["id"]]
         print(f"  {m['title']}: {k} of {last['n']} ({pct(low)} to {pct(high)}). {verdict(plan, m, last)[1]}")

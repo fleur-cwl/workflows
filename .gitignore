@@ -13,4 +13,4 @@ site/
 
 # Evidence and report of a validation
 *.db
-validation-report.html
+bacterial-typing/validation/validation-report.html

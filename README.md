@@ -15,6 +15,9 @@ results against known answers.
 | [bacterial-typing](bacterial-typing/) | Assembly, sequence type, resistance genes and plasmid types of bacterial isolates (fastp, shovill, QUAST, mlst, abricate) | *E. coli* K-12 and an NDM-1 *Klebsiella pneumoniae*, at 30x |
 | [nanopore-assembly](nanopore-assembly/) | Assembly of bacterial isolates from Nanopore reads, with or without Illumina reads; sequence type, and which resistance genes and plasmid types are on which contig (fastplong, fastp, dragonflye, QUAST, mlst, abricate) | The same *Klebsiella*: 60x of MinION reads and 30x of Illumina reads |
 
+[bacterial-typing/validation](bacterial-typing/validation/) is a demonstration of
+building up evidence that a workflow gets the right answers.
+
 ## Requirements
 
 - [Fleur](https://fleur-cwl.github.io/fleur/install/)
