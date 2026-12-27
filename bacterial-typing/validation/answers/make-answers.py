@@ -47,12 +47,25 @@ def load_scheme(url):
     return alleles, {tuple(p[1:8]): p[0] for p in profiles[1:]}
 
 
+def present(known, text):
+    """The alleles that are in the text. Many start alike, so look for each start once."""
+    starts, found = {}, []
+    for allele, sequence in known.items():
+        starts.setdefault(sequence[:20], []).append((allele, sequence))
+    for start, alleles in starts.items():
+        at = text.find(start)
+        while at >= 0:
+            found += [a for a, s in alleles if text.startswith(s, at)]
+            at = text.find(start, at + 1)
+    return sorted(set(found), key=int)
+
+
 def sequence_type(genome, alleles, profiles):
     """(ST or "-", the alleles). A gene may be on either strand, or across the
     end of a circular sequence."""
     text = "".join(f"N{s}{s[:1000]}" for _, s in fasta(genome))
     text += "N" + text[::-1].translate(str.maketrans("ACGT", "TGCA"))
-    found = {locus: sorted((a for a, s in known.items() if s in text), key=int) for locus, known in alleles.items()}
+    found = {locus: present(known, text) for locus, known in alleles.items()}
     names = [f"{locus}({','.join(a) or '-'})" for locus, a in found.items()]
     unique = tuple(a[0] if len(a) == 1 else None for a in found.values())
     return profiles.get(unique, "-"), " ".join(names)
@@ -86,10 +99,10 @@ def main():
             types.append([i["id"], scheme, *sequence_type(f.read(), *schemes[scheme])])
         for g in read_tsv(os.path.join(a.results, f"{i['id']}.tsv")):
             if (g["Type"], g["Subtype"]) == ("AMR", "AMR"):
-                genes.append([i["id"], g["Element symbol"], g["Hierarchy node"], g["Contig id"], g["Method"],
+                genes.append([i["id"], g["Element symbol"], g["Hierarchy node"], g["Scope"], g["Contig id"], g["Method"],
                               g["% Coverage of reference"], g["% Identity to reference"]])
     write_tsv("types.tsv", ["sample", "mlst_scheme", "sequence_type", "alleles"], types)
-    write_tsv("genes.tsv", ["sample", "gene", "node", "contig", "method", "coverage", "identity"], sorted(genes))
+    write_tsv("genes.tsv", ["sample", "gene", "node", "scope", "contig", "method", "coverage", "identity"], sorted(genes))
     if a.hierarchy:
         write_tsv("gene-names.tsv", ["name", "broader", "symbol", "allele"],
                   [[n["node_id"], n["parent_node_id"], n["symbol"], n["allele"]]

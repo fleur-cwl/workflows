@@ -23,7 +23,7 @@ steps:
     run:
       class: CommandLineTool
       label: Find resistance genes (AMRFinderPlus)
-      baseCommand: [amrfinder, --quiet, --print_node]
+      baseCommand: [amrfinder, --quiet, --print_node, --plus]
       requirements:
         InlineJavascriptRequirement: {}
       hints:

@@ -53,11 +53,11 @@ def get(name, url, read, sums):
             break
         except (OSError, EOFError) as e:
             if attempt == 3:
-                raise SystemExit(f"Could not download {url}: {e}")
+                raise RuntimeError(f"Could not download {url}: {e}")
             time.sleep(5 * (attempt + 1))
     digest = hashlib.sha256(content).hexdigest()
     if sums.get(name, digest) != digest:
-        raise SystemExit(f"{name} is not as expected (SHA-256 {digest}). It may have changed at its source.")
+        raise RuntimeError(f"{name} is not as expected (SHA-256 {digest}). It may have changed at its source.")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path + ".part", "wb") as f, gzip.GzipFile("", "wb", 4, f, mtime=0) as z:
         z.write(content)
@@ -73,7 +73,7 @@ def main():
     wanted = batches if sys.argv[1:] == ["all"] else sys.argv[1:]
     if not wanted or set(wanted) - set(batches):
         sys.exit(f"{__doc__}\nBatches: {' '.join(batches)}")
-    sums, new = known_sums(), {}
+    sums, new, failed = known_sums(), {}, []
     print(f"Data in {DATA}")
     with ThreadPoolExecutor(6) as pool:
         jobs = {}
@@ -87,12 +87,18 @@ def main():
             name = f"genomes/{i['id']}.fasta.gz"
             jobs[name] = pool.submit(get, name, url, lambda r: gzip.decompress(r.read()), sums)
         for name, job in jobs.items():
-            if job.result() and name not in sums:
-                new[name] = job.result()
+            try:
+                digest = job.result()
+                if name not in sums:
+                    new[name] = digest
+            except RuntimeError as e:
+                failed.append(str(e))
     if new:
         sums.update(new)
         with open(SUMS, "w") as f:
             f.writelines(f"{sums[n]}  {n}\n" for n in sorted(sums))
+    if failed:
+        sys.exit("\n".join(failed) + "\nRun this again to get the rest.")
     for batch in wanted:
         with open(os.path.join(DATA, f"batch-{batch}.csv"), "w") as f:
             f.write("id,r1,r2,reference,mlst_scheme\n")

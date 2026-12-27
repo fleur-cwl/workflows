@@ -15,8 +15,9 @@ worked out from it again each time, by these rules:
   intervals are exact (Clopper-Pearson) ones over isolates.
 - Names of genes match if one is a broader name for the other, or if they are
   alleles of the same gene (see answers/gene-names.tsv).
-- A gene that is incomplete in the finished genome (under 80% of it, or
-  interrupted) counts neither as missed nor as unexpected.
+- These count neither as missed nor as unexpected: genes that are incomplete in
+  the finished genome (under 80% of it, or interrupted), and those outside NCBI's
+  core set of resistance genes, such as the blaEC that every E. coli has.
 - The goals are judged once, when the planned isolates are all there.
 """
 import argparse
@@ -128,15 +129,16 @@ def load_evidence(path, version):
 
 def judge(isolate, result, answer_type, answer_genes, names):
     """Compare one isolate's result with its known answers."""
-    whole, broken = {}, []
+    whole, either = {}, []
     for g in answer_genes:
-        if g["method"].startswith(("PARTIAL", "INTERNAL_STOP")) or float(g["coverage"]) < 80:
-            broken.append(g["node"])
+        if (g["scope"] != "core" or float(g["coverage"]) < 80
+                or g["method"].startswith(("PARTIAL", "INTERNAL_STOP"))):
+            either.append(g["node"])
         else:
             whole.setdefault(names.gene(g["node"]), []).append(g["node"])
     found = result["genes"]
     missed = [gene for gene, nodes in whole.items() if not any(names.same(n, f) for n in nodes for f in found)]
-    known = [n for nodes in whole.values() for n in nodes] + broken
+    known = [n for nodes in whole.values() for n in nodes] + either
     extra = [f for f in found if not any(names.same(n, f) for n in known)]
     return {**isolate, **result, "answer_type": answer_type, "known_genes": sorted(whole),
             "missed_genes": sorted(missed), "extra_genes": sorted(extra),
