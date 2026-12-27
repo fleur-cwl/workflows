@@ -1,0 +1,30 @@
+/* Colours as on the Fleur site */
+:root {
+  --md-primary-fg-color: #2b303b;
+  --md-primary-fg-color--light: #3b4252;
+  --md-primary-fg-color--dark: #20242d;
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: #ffffffb3;
+}
+[data-md-color-scheme="default"] {
+  --md-accent-fg-color: #b45309;
+  --md-typeset-a-color: #a34a07;
+}
+[data-md-color-scheme="slate"] {
+  --md-hue: 220;
+  --md-accent-fg-color: #ffb454;
+  --md-typeset-a-color: #ffb454;
+}
+.md-typeset h1 { font-weight: 700; color: var(--md-default-fg-color); letter-spacing: -.01em; }
+.md-typeset h2 { font-weight: 650; }
+.md-typeset table:not([class]) { font-size: .7rem; }
+
+/* the workflows' diagrams; they scroll sideways on a narrow screen */
+.flow { overflow-x: auto; margin: 1.2rem 0; }
+.flow svg { display: block; width: 100%; min-width: 34rem; max-width: 46rem; }
+.flow rect { fill: var(--md-code-bg-color); stroke: var(--md-default-fg-color--lighter); }
+.flow .step rect { stroke: var(--md-accent-fg-color); }
+.flow text { fill: var(--md-default-fg-color); font-size: 13px; text-anchor: middle; }
+.flow text.tool { fill: var(--md-default-fg-color--light); font-size: 11.5px; }
+.flow .line { fill: none; stroke: #868c98; stroke-width: 1.3; }
+.flow marker path { fill: #868c98; }

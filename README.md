@@ -5,6 +5,10 @@ run with [Fleur](https://github.com/fleur-cwl/fleur). Each has its own
 documentation, a small test dataset from public data, and a check of the
 results against known answers.
 
+> **For demonstration only.** These workflows are under development and have not
+> been validated. Don't use them for clinical, diagnostic or public health
+> decisions.
+
 | Workflow | What it does | Test data |
 |---|---|---|
 | [metagenomic-profiling](metagenomic-profiling/) | Which organisms are in a metagenomic sample, and how much of each (fastp, sylph) | Two ZymoBIOMICS mock communities, 250,000 read pairs each |

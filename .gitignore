@@ -6,3 +6,7 @@ work/
 results/
 outputs.json
 __pycache__/
+
+# The built site
+site/
+.cache/

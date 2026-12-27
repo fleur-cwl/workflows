@@ -1,0 +1,58 @@
+# The website, built with Zensical (which reads mkdocs.yml). Preview it with:
+#   uv run --no-project --with-requirements requirements-docs.txt zensical serve
+site_name: Fleur workflows
+site_description: Example bioinformatics workflows in the Common Workflow Language
+site_url: https://fleur-cwl.github.io/workflows/
+repo_url: https://github.com/fleur-cwl/workflows
+repo_name: fleur-cwl/workflows
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  logo: assets/flower-white.svg
+  favicon: assets/flower.svg
+  font: false          # system fonts: nothing is fetched from Google
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-night, name: Switch to dark}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-sunny, name: Switch to light}
+  features:
+    - navigation.tabs
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - toc.follow
+
+extra_css: [assets/site.css]
+
+plugins:
+  - search
+
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.highlight: {anchor_linenums: true}
+  - pymdownx.superfences
+  - pymdownx.snippets: {base_path: [includes], check_paths: true}
+
+nav:
+  - Overview: index.md
+  - Metagenomic profiling: metagenomic-profiling.md
+  - Bacterial typing: bacterial-typing.md
