@@ -1,0 +1,57 @@
+# How to compare genes.tsv with expected-genes.tsv
+schema_version: "1.0"
+metadata:
+  id: org.fleur-cwl.nanopore-assembly.expected-genes
+  revision: "1.0.0"
+  title: Genes against an earlier run
+  description: The same genes on the same contigs, with identity and coverage within 1%
+fields:
+  record_key: [sample, kind, name, contig]
+  in_scope: [sample, kind, name, contig, copies, identity, coverage]
+  definitions:
+    sample:
+      source_fields: {reference: sample, query: sample}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    kind:
+      source_fields: {reference: kind, query: kind}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    name:
+      source_fields: {reference: name, query: name}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    contig:
+      source_fields: {reference: contig, query: contig}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    copies:
+      source_fields: {reference: copies, query: copies}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    identity:
+      source_fields: {reference: identity, query: identity}
+      required: {reference: true, query: true}
+      logical_type: decimal
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator:
+        name: numeric_tolerance
+        parameters: {relative_tolerance: "0.01"}
+    coverage:
+      source_fields: {reference: coverage, query: coverage}
+      required: {reference: true, query: true}
+      logical_type: decimal
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator:
+        name: numeric_tolerance
+        parameters: {relative_tolerance: "0.01"}

@@ -1,0 +1,5 @@
+sample	contig	length	depth	circular	plasmid_types	resistance_genes
+klebsiella	contig00001	5433593	46.0	yes	-	aadA2, blaCTX-M-15, blaSHV-158, fosA6, oqxA, oqxB, sul1
+klebsiella	contig00002	140819	19.0	yes	IncA/C2_1	aac(6')-Ib11, blaCMY-6, blaNDM-1, ble-MBL, rmtC, sul1
+klebsiella	contig00003	117723	13.0	yes	IncFIB(K)_1_Kpn3, IncFII(pAR0022)_1, IncFII_1_pKP91	mph(A), mrx(A), tet(A)
+klebsiella	contig00004	85105	16.0	yes	IncFIA(HI1)_1_HI1, IncR_1	aac(3)-IIe, aac(6')-Ib-AKT, aac(6')-Ib-D181Y, aph(3'')-Ib, aph(6)-Id, blaCTX-M-15, blaOXA-1, blaSHV-187, blaTEM-1, dfrA14, qnrB9, sul2

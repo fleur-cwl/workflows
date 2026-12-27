@@ -1,0 +1,33 @@
+sample	kind	name	contig	replicon	published_name
+klebsiella	resistance gene	blaNDM-1	contig00002	pNDM-US	NDM-1
+klebsiella	resistance gene	blaCTX-M-15	contig00001	chromosome	CTX-M-15
+klebsiella	resistance gene	blaCTX-M-15	contig00004	pHg	CTX-M-15
+klebsiella	resistance gene	blaSHV-187	contig00004	pHg	SHV-11 (pKpn2146b)
+klebsiella	resistance gene	blaSHV-158	contig00001	chromosome	SHV-11 (chromosome)
+klebsiella	resistance gene	blaTEM-1	contig00004	pHg	TEM-1
+klebsiella	resistance gene	blaCMY-6	contig00002	pNDM-US	CMY-6
+klebsiella	resistance gene	blaOXA-1	contig00004	pHg	OXA-1
+klebsiella	resistance gene	aac(3)-IIe	contig00004	pHg	AAC(3)-IIe
+klebsiella	resistance gene	aac(6')-Ib11	contig00002	pNDM-US	AAC(6')-Ib (43)
+klebsiella	resistance gene	aac(6')-Ib-AKT	contig00004	pHg	AAC(6')-Ib (1)
+klebsiella	resistance gene	aac(6')-Ib-D181Y	contig00004	pHg	AAC(6')-Ib-cr (29)
+klebsiella	resistance gene	aadA2	contig00001	chromosome	ANT(3'')-Ia
+klebsiella	resistance gene	aph(3'')-Ib	contig00004	pHg	APH(3'')-Ib (StrA)
+klebsiella	resistance gene	aph(6)-Id	contig00004	pHg	APH(6)-Id (StrB)
+klebsiella	resistance gene	sul1	contig00001	chromosome	Sul1
+klebsiella	resistance gene	sul1	contig00002	pNDM-US	Sul1
+klebsiella	resistance gene	sul2	contig00004	pHg	Sul2
+klebsiella	resistance gene	rmtC	contig00002	pNDM-US	RmtC
+klebsiella	resistance gene	dfrA14	contig00004	pHg	DfrA14
+klebsiella	resistance gene	qnrB9	contig00004	pHg	QnrB9
+klebsiella	resistance gene	mph(A)	contig00003	pCuAs	Mph(A)
+klebsiella	resistance gene	fosA6	contig00001	chromosome	FosA
+klebsiella	resistance gene	oqxA	contig00001	chromosome	OqxAB
+klebsiella	resistance gene	oqxB	contig00001	chromosome	OqxAB
+klebsiella	resistance gene	tet(A)	contig00003	pCuAs	TetA(A)
+klebsiella	plasmid type	IncA/C2_1	contig00002	pNDM-US	IncA/C
+klebsiella	plasmid type	IncFIA(HI1)_1_HI1	contig00004	pHg	IncFIA
+klebsiella	plasmid type	IncFIB(K)_1_Kpn3	contig00003	pCuAs	IncFIB
+klebsiella	plasmid type	IncFII_1_pKP91	contig00003	pCuAs	IncFIIA
+klebsiella	plasmid type	IncR_1	contig00004	pHg	IncR
+klebsiella	plasmid type	Col(pHAD28)_1	contig00005	pMYS	ColE1

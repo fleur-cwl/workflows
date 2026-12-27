@@ -1,0 +1,35 @@
+# How to compare genes.tsv with published-genes.tsv
+schema_version: "1.0"
+metadata:
+  id: org.fleur-cwl.nanopore-assembly.published-genes
+  revision: "1.0.0"
+  title: Resistance genes and plasmid types against the published ones
+  description: The same ones, on the same contigs
+fields:
+  record_key: [sample, kind, name, contig]
+  in_scope: [sample, kind, name, contig]
+  definitions:
+    sample:
+      source_fields: {reference: sample, query: sample}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    kind:
+      source_fields: {reference: kind, query: kind}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    name:
+      source_fields: {reference: name, query: name}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    contig:
+      source_fields: {reference: contig, query: contig}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}

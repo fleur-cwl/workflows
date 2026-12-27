@@ -140,7 +140,8 @@ types of the *Klebsiella*. These differences are normal:
 So a gene that isn't reported may still be there, in particular one of several
 similar copies, and its exact name may be off. It matters here: one of the three
 `aac(6')-Ib` genes is the paper's AAC(6')-Ib-cr, which also gives some resistance
-to quinolones. Long reads would tell the copies apart.
+to quinolones. Long reads tell the copies apart: see
+[nanopore-assembly](../nanopore-assembly/), with the same strain.
 
 ## Other CWL runners
 

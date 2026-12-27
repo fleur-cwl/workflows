@@ -13,8 +13,10 @@ from public data, and a check of the results against known answers.
 |---|---|---|---|
 | [Metagenomic profiling](metagenomic-profiling.md) | Which organisms are in a sample, and how much of each | fastp, sylph | Abundance tables |
 | [Bacterial typing](bacterial-typing.md) | Assembles bacterial isolates, and finds their sequence types, resistance genes and plasmid types | fastp, shovill, QUAST, mlst, abricate | Assemblies, and tables of types and genes |
+| [Nanopore bacterial assembly](nanopore-assembly.md) | Assembles bacterial isolates into complete chromosomes and plasmids, and finds what is on each | fastplong, fastp, dragonflye, QUAST, mlst, abricate | Assemblies, and tables of contigs, types and genes |
 
-Both take short (Illumina) reads.
+The first two take short (Illumina) reads. The third takes long (Nanopore) reads,
+and optionally short ones too.
 
 ## Running them
 

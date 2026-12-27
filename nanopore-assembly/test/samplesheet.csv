@@ -1,0 +1,2 @@
+id,reads,r1,r2,reference,mlst_scheme
+klebsiella,data/nanopore.fastq.gz,data/illumina_R1.fastq.gz,data/illumina_R2.fastq.gz,data/genome.fasta.gz,klebsiella

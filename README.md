@@ -13,6 +13,7 @@ results against known answers.
 |---|---|---|
 | [metagenomic-profiling](metagenomic-profiling/) | Which organisms are in a metagenomic sample, and how much of each (fastp, sylph) | Two ZymoBIOMICS mock communities, 250,000 read pairs each |
 | [bacterial-typing](bacterial-typing/) | Assembly, sequence type, resistance genes and plasmid types of bacterial isolates (fastp, shovill, QUAST, mlst, abricate) | *E. coli* K-12 and an NDM-1 *Klebsiella pneumoniae*, at 30x |
+| [nanopore-assembly](nanopore-assembly/) | Assembly of bacterial isolates from Nanopore reads, with or without Illumina reads; sequence type, and which resistance genes and plasmid types are on which contig (fastplong, fastp, dragonflye, QUAST, mlst, abricate) | The same *Klebsiella*: 60x of MinION reads and 30x of Illumina reads |
 
 ## Requirements
 

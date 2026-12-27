@@ -1,0 +1,8 @@
+# The test data as a job file, for runners without samplesheets
+samples:
+  - id: klebsiella
+    reads: {class: File, path: data/nanopore.fastq.gz}
+    r1: {class: File, path: data/illumina_R1.fastq.gz, format: http://edamontology.org/format_1930}
+    r2: {class: File, path: data/illumina_R2.fastq.gz, format: http://edamontology.org/format_1930}
+    reference: {class: File, path: data/genome.fasta.gz}
+    mlst_scheme: klebsiella
