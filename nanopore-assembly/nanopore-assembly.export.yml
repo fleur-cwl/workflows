@@ -1,0 +1,49 @@
+# Which results `fleur export` loads into which database tables (experimental:
+# https://github.com/fleur-cwl/fleur/blob/sql-export/docs/export.md).
+# bacterial-typing uses the same tables, but for contig.
+tables:
+  isolate:
+    output: summary
+    key: [sample]
+    missing: [NA, "-"]
+    columns:
+      sample: text
+      mlst_scheme: text
+      sequence_type: text
+      mlst_status: text
+      mlst_also_fits: text
+      length: integer
+      contigs: integer
+      circular_contigs: integer
+      n50: integer
+      gc_percent: real
+      genome_fraction: real
+      misassemblies: integer
+      mismatches_per_100kb: real
+      indels_per_100kb: real
+      resistance_genes: integer
+      plasmid_types: integer
+  contig:
+    output: contigs
+    key: [sample, contig]
+    missing: [NA, "-"]
+    columns:
+      sample: text
+      contig: text
+      length: integer
+      depth: real
+      circular: text
+      plasmid_types: text
+      resistance_genes: text
+  gene:
+    output: genes
+    key: [sample, kind, name, contig]
+    columns:
+      sample: text
+      kind: text
+      name: text
+      contig: text
+      copies: integer
+      identity: real
+      coverage: real
+      resistance: text

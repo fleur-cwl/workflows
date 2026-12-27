@@ -1,0 +1,33 @@
+# Which results `fleur export` loads into which database tables (experimental:
+# https://github.com/fleur-cwl/fleur/blob/sql-export/docs/export.md).
+# nanopore-assembly uses the same tables.
+tables:
+  isolate:
+    output: summary
+    key: [sample]
+    missing: [NA, "-"]
+    columns:
+      sample: text
+      mlst_scheme: text
+      sequence_type: text
+      mlst_status: text
+      mlst_also_fits: text
+      length: integer
+      contigs: integer
+      n50: integer
+      gc_percent: real
+      genome_fraction: real
+      misassemblies: integer
+      resistance_genes: integer
+      plasmid_types: integer
+  gene:
+    output: genes
+    key: [sample, kind, name]
+    columns:
+      sample: text
+      kind: text
+      name: text
+      copies: integer
+      identity: real
+      coverage: real
+      resistance: text
