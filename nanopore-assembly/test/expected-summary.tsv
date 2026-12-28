@@ -1,2 +1,2 @@
-sample	mlst_scheme	sequence_type	mlst_status	mlst_also_fits	length	contigs	circular_contigs	n50	gc_percent	genome_fraction	misassemblies	mismatches_per_100kb	indels_per_100kb	resistance_genes	plasmid_types
-klebsiella	klebsiella	11	PERFECT	-	5777240	4	4	5433593	56.97	99.928	1	6.06	4.02	26	6
+sample	qc	qc_notes	depth	mlst_scheme	sequence_type	mlst_status	mlst_also_fits	length	contigs	circular_contigs	n50	gc_percent	genome_fraction	misassemblies	mismatches_per_100kb	indels_per_100kb	resistance_genes	plasmid_types
+klebsiella	pass	-	54.8	klebsiella	11	PERFECT	-	5777240	4	4	5433593	56.97	99.928	1	6.06	4.02	26	6

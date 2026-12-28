@@ -47,8 +47,8 @@ inputs:
     doc: Drop shorter reads; 1000 if left out.
     inputBinding: {prefix: --minreadlen}
   genome_size:
-    type: string?
-    doc: Such as 5M. Estimated from the reads if left out.
+    type: int?
+    doc: In bases. Estimated from the reads if left out.
     inputBinding: {prefix: --gsize}
 arguments:
   - {prefix: --outdir, valueFrom: dragonflye}

@@ -15,13 +15,13 @@ inputs:
     type: File
     default: {class: File, location: check_quality.py}
     inputBinding: {position: 0}
-  fastp:
+  report:
     type: File
-    doc: fastp's JSON report.
-    inputBinding: {prefix: --fastp, position: 2}
+    doc: The JSON report of fastp or fastplong.
+    inputBinding: {prefix: --report, position: 2}
   genome_size:
-    type: int
-    doc: Expected size of the genome, in bases.
+    type: int?
+    doc: Expected size of the genome, in bases. The depth isn't checked if left out.
     inputBinding: {prefix: --genome-size, position: 2}
   min_depth:
     type: float
@@ -29,6 +29,13 @@ inputs:
   warn_depth:
     type: float
     inputBinding: {prefix: --warn-depth, position: 2}
+  short_report:
+    type: File?
+    doc: fastp's JSON report on Illumina reads that go with long reads.
+    inputBinding: {prefix: --short-report, position: 2}
+  warn_short_depth:
+    type: float?
+    inputBinding: {prefix: --warn-short-depth, position: 2}
 arguments:
   - {valueFrom: reads, position: 1}
 outputs:

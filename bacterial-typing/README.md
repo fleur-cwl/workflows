@@ -51,14 +51,14 @@ List them in a CSV file. Paths are relative to that file:
 ```csv
 id,r1,r2,genome_size,mlst_scheme
 isolateA,reads/A_R1.fastq.gz,reads/A_R2.fastq.gz,5500000,klebsiella
-isolateB,reads/B_R1.fastq.gz,reads/B_R2.fastq.gz,2800000,
+isolateB,reads/B_R1.fastq.gz,reads/B_R2.fastq.gz,,
 ```
 
 | Column | |
 |---|---|
 | `id` | Unique sample name |
 | `r1`, `r2` | Paired-end Illumina reads |
-| `genome_size` | The size its genome should be, in bases. A typical one of the species will do, such as 5100000 for *E. coli*, 5500000 for *K. pneumoniae* and 2800000 for *S. aureus* |
+| `genome_size` | Optional, but the [quality checks](#quality-checks) need it: the size its genome should be, in bases. A typical one of the species will do, such as 5100000 for *E. coli*, 5500000 for *K. pneumoniae* and 2800000 for *S. aureus* |
 | `reference` | Optional: a finished genome (FASTA) of the same or a close strain, for QUAST to compare the assembly with |
 | `mlst_scheme` | Optional: a scheme of mlst, such as `klebsiella` or `ecoli_achtman_4`. Detected if left out |
 
@@ -82,6 +82,10 @@ The other isolates go on.
 | Reads, after trimming | less than 15x of the genome size | less than 25x | `--min_depth`, `--warn_depth` |
 | Assembly, from QUAST | shorter than 80% of the genome size, or longer than 120% | more than 500 contigs | `--min_length`, `--max_length`, `--warn_contigs` |
 
+**Without a `genome_size`** neither can be checked: `qc` is then `not checked`, and the
+isolate goes on, unless there are fewer than 10 million bases left after trimming. All
+its reads are used for the assembly, however many, so very deep samples take longer.
+
 **These limits are provisional.** They come from [an experiment](development/depth/) with
 six isolates, not from a study of what is good enough for any use. The length is
 allowed to be 20% off because genomes of one species differ in size. An assembly that
@@ -103,7 +107,7 @@ plasmid although 98% of its genome was there. So take a gene that isn't reported
 
 In `summary.tsv`:
 
-- `qc` is `pass`, `warn` or `fail`, and `qc_notes` says why. `depth` is after trimming.
+- `qc` is `pass`, `warn`, `fail` or `not checked`, and `qc_notes` says why. `depth` is after trimming.
 - `mlst_status` is `PERFECT` when all the alleles match exactly. See
   [mlst](https://github.com/tseemann/mlst) for the others.
 - `length`, `contigs` and `n50` count contigs of 500 bp and longer.

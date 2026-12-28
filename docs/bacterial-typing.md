@@ -19,15 +19,17 @@ sequence types (MLST), resistance genes and plasmid types.
 
 ## Inputs
 
-**Samples:** paired-end short reads, listed in a CSV file with columns `id`, `r1`,
-`r2` and `genome_size`, the size in bases that is typical of the species. Two more columns are optional: `mlst_scheme`, and `reference`, a finished
+**Samples:** paired-end short reads, listed in a CSV file with columns `id`, `r1`
+and `r2`. More columns are optional: `genome_size`, the size in bases that is typical of
+the species, which the quality checks need; `mlst_scheme`; and `reference`, a finished
 genome to compare the assembly with.
 
 ## Quality checks
 
 An isolate with less than 15x depth after trimming isn't assembled, and an assembly
 shorter than 80% or longer than 120% of the genome size isn't typed. Such isolates are
-in the tables as failed, with the reason; the others go on. The limits are provisional,
+in the tables as failed, with the reason; the others go on. Isolates without a
+`genome_size` aren't checked, and the tables say so. The limits are provisional,
 and can be changed.
 
 ## Outputs

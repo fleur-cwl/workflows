@@ -8,10 +8,10 @@ reads of the same isolate too, they correct the remaining errors.
 ```
 per sample:
 
-Nanopore reads ── trim ──────┬── assemble ────┬── mlst ────────────────────────────┐
-                 (fastplong) │  (dragonflye)  ├── resistance genes, plasmid types ─┼── summarize ── tables
-Illumina reads ── trim ──────┘                │   (abricate)                       │
- (optional)      (fastp)                      └── quast ───────────────────────────┘
+Nanopore reads ── trim ──────┬── enough reads? ── assemble ── quast ── right length? ──┬── mlst ───────────────────────────┐
+                 (fastplong) │         │        (dragonflye)                │          └── resistance genes, plasmid types ┼── tables
+Illumina reads ── trim ──────┘         │ no                                 │ no           (abricate)                      │
+ (optional)      (fastp)               └────────────────────────────────────┴── listed as failed ──────────────────────────┘
 ```
 
 | Tool | For | CWL file |
@@ -52,9 +52,9 @@ also downloads about 3 GB of containers.
 List them in a CSV file. Paths are relative to that file:
 
 ```csv
-id,reads,r1,r2,mlst_scheme
-isolateA,nanopore/A.fastq.gz,illumina/A_R1.fastq.gz,illumina/A_R2.fastq.gz,klebsiella
-isolateB,nanopore/B.fastq.gz,,,
+id,reads,r1,r2,genome_size,mlst_scheme
+isolateA,nanopore/A.fastq.gz,illumina/A_R1.fastq.gz,illumina/A_R2.fastq.gz,5500000,klebsiella
+isolateB,nanopore/B.fastq.gz,,,,
 ```
 
 | Column | |
@@ -62,6 +62,7 @@ isolateB,nanopore/B.fastq.gz,,,
 | `id` | Unique sample name |
 | `reads` | Nanopore reads, in one FASTQ file |
 | `r1`, `r2` | Optional: paired-end Illumina reads of the same isolate, to polish the assembly with |
+| `genome_size` | Optional, but the [quality checks](#quality-checks) need it: the size its genome should be, in bases. A typical one of the species will do, such as 5100000 for *E. coli*, 5500000 for *K. pneumoniae* and 2800000 for *S. aureus* |
 | `reference` | Optional: a finished genome (FASTA) of the same or a close strain, for QUAST to compare the assembly with |
 | `mlst_scheme` | Optional: a scheme of mlst, such as `klebsiella` or `ecoli_achtman_4`. Detected if left out, but [better given](../bacterial-typing/README.md#your-own-samples) if you know the species |
 
@@ -79,16 +80,50 @@ sequenced differently separately:
 | `--medaka_model` | Polish with [Medaka](https://github.com/nanoporetech/medaka) too, before any Illumina reads. The model must match the flow cell and basecaller, such as `r1041_e82_400bps_sup_v4.3.0`. Medaka may download it, so the task needs internet access |
 | `--resistance_database` | Another of abricate's databases, such as `resfinder` or `card` |
 
+## Quality checks
+
+An isolate that isn't good enough stops at one of two checks. It is still in
+`summary.tsv`, with `fail` and the reason, and `NA` for what wasn't looked into.
+The other isolates go on.
+
+| Check | Fails | Warns | Options |
+|---|---|---|---|
+| Nanopore reads, after trimming | less than 20x of the genome size | less than 50x | `--min_depth`, `--warn_depth` |
+| Illumina reads, if there are any, after trimming | | less than 25x | `--warn_short_depth` |
+| Assembly, from QUAST | shorter than 80% of the genome size, or longer than 120% | more than 50 contigs | `--min_length`, `--max_length`, `--warn_contigs` |
+
+**These limits are provisional.** They are a guess, with one isolate to go by: the test
+data, with the Nanopore reads cut to lower depths, and all the Illumina reads.
+
+| Nanopore depth after trimming | Genome covered | Contigs (circular) | Sequence type | Published genes and plasmid types, of 30 |
+|---|---|---|---|---|
+| 9x | 94.2% | 48 (0) | right | 11, without NDM-1 |
+| 14x | 97.8% | 30 (1) | right | 22 |
+| 18x | 98.6% | 17 (1) | right | 24 |
+| 27x | 98.7% | 9 (0) | right | 24 |
+| 55x | 99.9% | 4 (4) | right | 29 |
+
+The plasmids suffer first: here they have only a third of the depth of the chromosome.
+So a right sequence type and an assembly of the right length don't mean that every
+resistance gene was found, and an isolate with a `warn` for its depth may well lack some.
+
+**Without a `genome_size`** neither can be checked: `qc` is then `not checked`, and the
+isolate goes on, unless there are fewer than 10 million bases left after trimming. All
+its reads are used for the assembly, however many, so very deep samples take longer.
+
 ## Results
 
 | File | Contents |
 |---|---|
-| `summary.tsv` | One row per isolate: sequence type, assembly statistics, and numbers of genes |
+| `summary.tsv` | One row per isolate: quality, sequence type, assembly statistics, and numbers of genes |
 | `contigs.tsv` | One row per contig: length, depth, whether it is circular, and the plasmid types and resistance genes on it |
 | `genes.tsv` | One row per resistance gene or plasmid type and contig, with its identity to the database's, and how much of it is there |
 | `<sample>.fasta`, `<sample>.gfa` | The assembly, and Flye's graph from before polishing, to view with [Bandage](https://rrwick.github.io/Bandage/) |
 | `<sample>.fastplong.html`, `<sample>.fastp.html` | Reports on the Nanopore and Illumina reads, before and after trimming. Their charts need internet access |
 | `<sample>.quast.html` | Report on the assembly |
+
+`qc` is `pass`, `warn`, `fail` or `not checked`, and `qc_notes` says why. `depth` in
+`summary.tsv` is that of the Nanopore reads after trimming.
 
 Contigs are numbered by length. A circular contig is a complete chromosome or
 plasmid; circular ones are turned to start at a standard gene, such as dnaA. `genome_fraction`,

@@ -1,6 +1,7 @@
 cwlVersion: v1.2
 class: CommandLineTool
-label: Combine the isolates' results into tables
+label: Combine an isolate's assembly and results into tables
+doc: What was skipped because the isolate failed a check is left out.
 baseCommand: python3
 hints:
   DockerRequirement:
@@ -11,31 +12,35 @@ hints:
 inputs:
   script:
     type: File
-    default: {class: File, location: summarize_assemblies.py}
+    default: {class: File, location: summarize_assembly.py}
     inputBinding: {position: 0}
-  ids:
-    type: string[]
-    inputBinding: {prefix: --ids, position: 1}
-  assemblies:
+  id:
+    type: string
+    inputBinding: {prefix: --id, position: 1}
+  checks:
     type: File[]
-    doc: dragonflye's assemblies, in the order of ids, as are the rest.
-    inputBinding: {prefix: --assemblies, position: 1}
+    doc: The results of the quality checks, that of the reads first.
+    inputBinding: {prefix: --checks, position: 1}
+  assembly:
+    type: File?
+    doc: dragonflye's assembly.
+    inputBinding: {prefix: --assembly, position: 1}
   quast:
-    type: File[]
-    doc: QUAST's report.tsv files.
+    type: File?
+    doc: QUAST's report.tsv.
     inputBinding: {prefix: --quast, position: 1}
   mlst:
-    type: File[]
+    type: File?
     inputBinding: {prefix: --mlst, position: 1}
-  mlst_logs:
-    type: File[]
-    inputBinding: {prefix: --mlst-logs, position: 1}
+  mlst_log:
+    type: File?
+    inputBinding: {prefix: --mlst-log, position: 1}
   resistance:
-    type: File[]
+    type: File?
     doc: abricate's results for resistance genes.
     inputBinding: {prefix: --resistance, position: 1}
   plasmids:
-    type: File[]
+    type: File?
     doc: abricate's results for plasmid types.
     inputBinding: {prefix: --plasmids, position: 1}
 outputs:

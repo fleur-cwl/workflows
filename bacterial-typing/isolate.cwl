@@ -17,7 +17,7 @@ inputs:
         r1: File
         r2: File
         reference: File?
-        genome_size: int
+        genome_size: int?
         mlst_scheme: string?
   resistance_database: string
   min_depth: float
@@ -40,7 +40,7 @@ steps:
   check_reads:
     run: tools/check-reads.cwl
     in:
-      fastp: trim/json_report
+      report: trim/json_report
       genome_size: {source: sample, valueFrom: $(self.genome_size)}
       min_depth: min_depth
       warn_depth: warn_depth
@@ -52,6 +52,9 @@ steps:
     in:
       ok: check_reads/ok
       genome_size: {source: sample, valueFrom: $(self.genome_size)}
+      # Without the size, shovill guesses it, often too small, and leaves out reads
+      # that seem to be too many. So use them all (0)
+      depth: {source: sample, valueFrom: "$(self.genome_size ? null : 0)"}
       r1: trim/out_fastq1
       r2: trim/out_fastq2
     out: [contigs, graph]

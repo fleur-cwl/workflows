@@ -45,6 +45,12 @@ def tied_schemes(log, chosen):
     return sorted({f"{scheme} {st}" for scheme, st in ties if scheme != chosen})
 
 
+def quality(checks, notes):
+    if not all(c["ok"] for c in checks):
+        return "fail"
+    return next((q for q in ("warn", "not checked") if any(n.startswith(q) for n in notes)), "pass")
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--id", required=True)
@@ -60,9 +66,9 @@ def main():
     notes = [n for c in checks for n in c["notes"]]
     row = {
         "sample": a.id,
-        "qc": "fail" if not all(c["ok"] for c in checks) else "warn" if notes else "pass",
+        "qc": quality(checks, notes),
         "qc_notes": "; ".join(notes) or "-",
-        "depth": checks[0]["depth"],
+        "depth": "NA" if checks[0]["depth"] is None else checks[0]["depth"],
         **dict.fromkeys(["mlst_scheme", "sequence_type", "mlst_status", "mlst_also_fits", "length", "contigs", "n50",
                          "gc_percent", "genome_fraction", "misassemblies", "resistance_genes", "plasmid_types"], "NA"),
     }

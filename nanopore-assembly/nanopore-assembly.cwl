@@ -29,6 +29,7 @@ inputs:
           r1: {type: File?, doc: FASTQ file of the first Illumina reads of each pair.}
           r2: {type: File?, doc: FASTQ file of the second Illumina reads of each pair.}
           reference: {type: File?, doc: A finished genome (FASTA) to compare the assembly with.}
+          genome_size: {type: int?, doc: 'Expected size of the genome in bases, such as 5500000. Needed for the quality checks.'}
           mlst_scheme: {type: string?, doc: 'MLST scheme, such as klebsiella. Detected if left out.'}
   high_quality:
     type: boolean
@@ -43,6 +44,30 @@ inputs:
     type: string
     default: ncbi
     doc: The abricate database of resistance genes, such as ncbi, resfinder or card.
+  min_depth:
+    type: float
+    default: 20
+    doc: Isolates with less depth of Nanopore reads than this after trimming fail, and aren't assembled.
+  warn_depth:
+    type: float
+    default: 50
+    doc: Isolates with less depth of Nanopore reads than this after trimming get a warning.
+  warn_short_depth:
+    type: float
+    default: 25
+    doc: Isolates with Illumina reads, but with less depth of them than this after trimming, get a warning.
+  min_length:
+    type: float
+    default: 80
+    doc: Assemblies shorter than this % of the genome size fail, and aren't typed.
+  max_length:
+    type: float
+    default: 120
+    doc: Assemblies longer than this % of the genome size fail, and aren't typed.
+  warn_contigs:
+    type: int
+    default: 50
+    doc: Assemblies of more contigs than this get a warning.
 
 steps:
   isolate:
@@ -54,41 +79,51 @@ steps:
       high_quality: high_quality
       medaka_model: medaka_model
       resistance_database: resistance_database
-    out: [assembly, graph, fastplong_report, fastp_report, quast_report, quast, mlst, mlst_log, resistance, plasmids]
+      min_depth: min_depth
+      warn_depth: warn_depth
+      warn_short_depth: warn_short_depth
+      min_length: min_length
+      max_length: max_length
+      warn_contigs: warn_contigs
+    out: [summary, contigs, genes, assembly, graph, fastplong_report, fastp_report, quast_report]
 
-  summarize:
-    run: tools/summarize-assemblies.cwl
-    in:
-      samples: samples
-      ids: {valueFrom: "$(inputs.samples.map(function (s) { return s.id; }))"}
-      assemblies: isolate/assembly
-      quast: isolate/quast
-      mlst: isolate/mlst
-      mlst_logs: isolate/mlst_log
-      resistance: isolate/resistance
-      plasmids: isolate/plasmids
-    out: [summary, contigs, genes]
+  combine_summaries:
+    run: ../bacterial-typing/tools/combine-tables.cwl
+    in: {tables: isolate/summary, name: {default: summary.tsv}}
+    out: [table]
+
+  combine_contigs:
+    run: ../bacterial-typing/tools/combine-tables.cwl
+    in: {tables: isolate/contigs, name: {default: contigs.tsv}}
+    out: [table]
+
+  combine_genes:
+    run: ../bacterial-typing/tools/combine-tables.cwl
+    in: {tables: isolate/genes, name: {default: genes.tsv}}
+    out: [table]
 
 outputs:
   summary:
     type: File
-    doc: One row per isolate, with its sequence type and assembly statistics.
-    outputSource: summarize/summary
+    doc: One row per isolate, with its quality, sequence type and assembly statistics.
+    outputSource: combine_summaries/table
   contigs:
     type: File
     doc: One row per contig, with the plasmid types and resistance genes on it.
-    outputSource: summarize/contigs
+    outputSource: combine_contigs/table
   genes:
     type: File
     doc: Resistance genes and plasmid types found.
-    outputSource: summarize/genes
+    outputSource: combine_genes/table
   assemblies:
     type: File[]
     outputSource: isolate/assembly
+    pickValue: all_non_null
   assembly_graphs:
     type: File[]
     doc: Assembly graphs, to view with Bandage.
     outputSource: isolate/graph
+    pickValue: all_non_null
   fastplong_reports:
     type: File[]
     doc: The Nanopore reads, before and after trimming.
@@ -101,3 +136,4 @@ outputs:
   quast_reports:
     type: File[]
     outputSource: isolate/quast_report
+    pickValue: all_non_null

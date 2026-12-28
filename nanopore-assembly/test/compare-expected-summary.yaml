@@ -7,7 +7,7 @@ metadata:
   description: Lengths within 1%; everything else that is compared the same
 fields:
   record_key: [sample]
-  in_scope: [sample, mlst_scheme, sequence_type, mlst_status, contigs, circular_contigs, length, n50, gc_percent, genome_fraction, resistance_genes, plasmid_types]
+  in_scope: [sample, qc, depth, mlst_scheme, sequence_type, mlst_status, contigs, circular_contigs, length, n50, gc_percent, genome_fraction, resistance_genes, plasmid_types]
   definitions:
     sample:
       source_fields: {reference: sample, query: sample}
@@ -15,6 +15,20 @@ fields:
       logical_type: string
       null_policy: {allowed: false, nulls_equal: false}
       comparator: {name: typed_exact}
+    qc:
+      source_fields: {reference: qc, query: qc}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    depth:
+      source_fields: {reference: depth, query: depth}
+      required: {reference: true, query: true}
+      logical_type: decimal
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator:
+        name: numeric_tolerance
+        parameters: {relative_tolerance: "0.05"}
     mlst_scheme:
       source_fields: {reference: mlst_scheme, query: mlst_scheme}
       required: {reference: true, query: true}

@@ -20,8 +20,8 @@ inputs:
     doc: QUAST's report.tsv.
     inputBinding: {prefix: --quast, position: 2}
   genome_size:
-    type: int
-    doc: Expected size of the genome, in bases.
+    type: int?
+    doc: Expected size of the genome, in bases. The length isn't checked if left out.
     inputBinding: {prefix: --genome-size, position: 2}
   min_length:
     type: float

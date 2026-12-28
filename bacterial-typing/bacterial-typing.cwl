@@ -29,7 +29,7 @@ inputs:
           r1: {type: File, doc: FASTQ file of the first reads of each pair.}
           r2: {type: File, doc: FASTQ file of the second reads of each pair.}
           reference: {type: File?, doc: A finished genome (FASTA) to compare the assembly with.}
-          genome_size: {type: int, doc: 'Expected size of the genome in bases, such as 5500000.'}
+          genome_size: {type: int?, doc: 'Expected size of the genome in bases, such as 5500000. Needed for the quality checks.'}
           mlst_scheme: {type: string?, doc: 'MLST scheme, such as klebsiella. Detected if left out.'}
   resistance_database:
     type: string
