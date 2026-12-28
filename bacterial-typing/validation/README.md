@@ -131,9 +131,32 @@ one hopes. What they are good for is the next round: a better workflow, better
 answers, or a limit on which samples it is for, each followed by new evidence. That
 would best come from other isolates, as these have now shaped the changes.
 
-**1327 is the one to remember.** Its assembly is 3% of the genome, yet the run
-succeeded, and its results look like those of an isolate with few resistance genes.
-Only the assembly's length in `summary.tsv` gives it away.
+**1327 is the one to remember.** Its assembly was 3% of the genome, yet the run
+succeeded, and its results looked like those of an isolate with few resistance genes.
+Only the assembly's length in `summary.tsv` gave it away.
+
+## After the first change
+
+These results led to a change of the workflow: each isolate has an expected genome
+size, which shovill gets, and isolates with too few reads or an assembly of the wrong
+length are listed as failed. The same 24 isolates were run again, with a size typical of
+their species:
+
+```bash
+./changes.py evidence.db 000469d447 2fd1fea9ad
+```
+
+| | Right | With differences | Not assessed |
+|---|---|---|---|
+| Before | 14 | 10 | 0 |
+| After | 15 | 8 | 1 |
+
+775 is now right: its two missing genes are found. 1327, with 7x left after trimming, is
+no longer reported as if it had few resistance genes, but as not assessed. The answers for the other
+22 compare as before.
+
+This says that the change did what it was for, not how good the workflow is: it was
+made because of these isolates. That would need others, that no change was based on.
 
 ## For a real validation
 

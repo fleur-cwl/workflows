@@ -4,6 +4,10 @@ An experiment for development: six isolates that the workflow got wholly right a
 30x (two of each species), with their reads cut to 5x to 25x. It is to help choose
 QC limits for the workflow, not to set them.
 
+The workflow has since changed: it now needs the genome size, partly because of these
+results. To repeat the experiment, use the workflow and `evidence.db` of the commit
+that added this file.
+
 ```bash
 depth/run.py evidence.db
 ```

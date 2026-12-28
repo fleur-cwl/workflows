@@ -47,5 +47,10 @@ Three kinds of reasons are behind the differences:
 One isolate is in two of these. They don't change the count, as the rules were set
 beforehand, but they show what to improve before gathering new evidence.
 
+These are the results of the first version of the workflow. It now checks the quality of
+each isolate, and shovill is given the size of the genome. On the same isolates, one of
+the two poor ones is now right, the other is reported as not assessed, and the rest are
+as before.
+
 The [README](https://github.com/fleur-cwl/workflows/tree/main/bacterial-typing/validation#readme)
 has the commands to run it, the rules, and what a real validation would need besides.

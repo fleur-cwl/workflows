@@ -6,10 +6,10 @@ their sequence types (MLST), resistance genes and plasmid types.
 ```
 per sample:
 
-reads ── trim ── assemble ──┬── mlst ────────────────────────────┐
-        (fastp)  (shovill)  ├── resistance genes, plasmid types ─┼── summarize ── tables
-                            │   (abricate)                       │
-                            └── quast ───────────────────────────┘
+reads ── trim ── enough reads? ── assemble ── quast ── right length? ──┬── mlst ───────────────────────────┐
+        (fastp)        │          (shovill)                 │          └── resistance genes, plasmid types ┼── tables
+                       │ no                                 │ no           (abricate)                      │
+                       └────────────────────────────────────┴── listed as failed ──────────────────────────┘
 ```
 
 | Tool | For | CWL file |
@@ -49,15 +49,16 @@ containers.
 List them in a CSV file. Paths are relative to that file:
 
 ```csv
-id,r1,r2,mlst_scheme
-isolateA,reads/A_R1.fastq.gz,reads/A_R2.fastq.gz,klebsiella
-isolateB,reads/B_R1.fastq.gz,reads/B_R2.fastq.gz,
+id,r1,r2,genome_size,mlst_scheme
+isolateA,reads/A_R1.fastq.gz,reads/A_R2.fastq.gz,5500000,klebsiella
+isolateB,reads/B_R1.fastq.gz,reads/B_R2.fastq.gz,2800000,
 ```
 
 | Column | |
 |---|---|
 | `id` | Unique sample name |
 | `r1`, `r2` | Paired-end Illumina reads |
+| `genome_size` | The size its genome should be, in bases. A typical one of the species will do, such as 5100000 for *E. coli*, 5500000 for *K. pneumoniae* and 2800000 for *S. aureus* |
 | `reference` | Optional: a finished genome (FASTA) of the same or a close strain, for QUAST to compare the assembly with |
 | `mlst_scheme` | Optional: a scheme of mlst, such as `klebsiella` or `ecoli_achtman_4`. Detected if left out |
 
@@ -70,17 +71,39 @@ happens, the other one is in the column `mlst_also_fits`.
 To search another of abricate's databases for resistance genes, add for example
 `--resistance_database resfinder` (or `card`, `argannot`, `megares`).
 
+## Quality checks
+
+An isolate that isn't good enough stops at one of two checks. It is still in
+`summary.tsv`, with `fail` and the reason, and `NA` for what wasn't looked into.
+The other isolates go on.
+
+| Check | Fails | Warns | Options |
+|---|---|---|---|
+| Reads, after trimming | less than 15x of the genome size | less than 25x | `--min_depth`, `--warn_depth` |
+| Assembly, from QUAST | shorter than 80% of the genome size, or longer than 120% | more than 500 contigs | `--min_length`, `--max_length`, `--warn_contigs` |
+
+**These limits are provisional.** They come from [an experiment](validation/depth/) with
+six isolates, not from a study of what is good enough for any use. The length is
+allowed to be 20% off because genomes of one species differ in size. An assembly that
+is too long may be a mix of two organisms; one that is too short may have parts
+missing.
+
+An isolate that passes can still lack genes: in that experiment, one lost three on a
+plasmid although 98% of its genome was there. So take a gene that isn't reported as
+"not found" rather than "not there".
+
 ## Results
 
 | File | Contents |
 |---|---|
-| `summary.tsv` | One row per isolate: sequence type, assembly statistics, and numbers of genes |
+| `summary.tsv` | One row per isolate: quality, sequence type, assembly statistics, and numbers of genes |
 | `genes.tsv` | One row per resistance gene and plasmid type found, with its identity to the database's, and how much of it is there |
 | `<sample>.fasta`, `<sample>.gfa` | The assembly, and its graph, to view with [Bandage](https://rrwick.github.io/Bandage/) |
 | `<sample>.quast.html`, `<sample>.fastp.html` | Reports on the assembly and the reads |
 
 In `summary.tsv`:
 
+- `qc` is `pass`, `warn` or `fail`, and `qc_notes` says why. `depth` is after trimming.
 - `mlst_status` is `PERFECT` when all the alleles match exactly. See
   [mlst](https://github.com/tseemann/mlst) for the others.
 - `length`, `contigs` and `n50` count contigs of 500 bp and longer.
