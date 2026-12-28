@@ -4,8 +4,10 @@ samples:
     r1: {class: File, path: data/reads/ecoli_R1.fastq.gz, format: http://edamontology.org/format_1930}
     r2: {class: File, path: data/reads/ecoli_R2.fastq.gz, format: http://edamontology.org/format_1930}
     reference: {class: File, path: data/genomes/ecoli.fasta.gz}
+    genome_size: 5100000
   - id: klebsiella
     r1: {class: File, path: data/reads/klebsiella_R1.fastq.gz, format: http://edamontology.org/format_1930}
     r2: {class: File, path: data/reads/klebsiella_R2.fastq.gz, format: http://edamontology.org/format_1930}
     reference: {class: File, path: data/genomes/klebsiella.fasta.gz}
+    genome_size: 5500000
     mlst_scheme: klebsiella

@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
+GENOME_SIZE = {"ecoli_achtman_4": 5_100_000, "klebsiella": 5_500_000, "saureus": 2_800_000}  # typical of the species
 SUMS = os.path.join(HERE, "data.sha256")  # of the uncompressed contents
 
 
@@ -101,10 +102,11 @@ def main():
         sys.exit("\n".join(failed) + "\nRun this again to get the rest.")
     for batch in wanted:
         with open(os.path.join(DATA, f"batch-{batch}.csv"), "w") as f:
-            f.write("id,r1,r2,reference,mlst_scheme\n")
+            f.write("id,r1,r2,reference,genome_size,mlst_scheme\n")
             for i in (i for i in isolates if i["batch"] == batch):
                 n = i["id"]
-                f.write(f"{n},reads/{n}_R1.fastq.gz,reads/{n}_R2.fastq.gz,genomes/{n}.fasta.gz,{i['mlst_scheme']}\n")
+                f.write(f"{n},reads/{n}_R1.fastq.gz,reads/{n}_R2.fastq.gz,genomes/{n}.fasta.gz,"
+                        f"{GENOME_SIZE[i['mlst_scheme']]},{i['mlst_scheme']}\n")
     print("Done.")
 
 

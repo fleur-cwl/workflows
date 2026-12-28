@@ -25,8 +25,11 @@ inputs:
     doc: Subsample the reads to this depth. 0 = use them all; 150 if left out.
     inputBinding: {prefix: --depth}
   genome_size:
-    type: string?
-    doc: Such as 5M. Estimated from the reads if left out.
+    type: int?
+    doc: |
+      In bases. Estimated from the reads if left out: with fewer than about 15x,
+      or many copies of small plasmids, much too small, and then shovill leaves
+      out reads that it needs.
     inputBinding: {prefix: --gsize}
 arguments:
   - {prefix: --outdir, valueFrom: shovill}

@@ -8,6 +8,9 @@ tables:
     missing: [NA, "-"]
     columns:
       sample: text
+      qc: text
+      qc_notes: text
+      depth: real
       mlst_scheme: text
       sequence_type: text
       mlst_status: text

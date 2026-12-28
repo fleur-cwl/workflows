@@ -11,6 +11,8 @@ worked out from it again each time, by these rules:
   the resistance database.
 - The first result of an isolate counts. Later ones don't replace it, but are
   reported if they differ.
+- Isolates that the workflow itself failed for their quality aren't right or wrong.
+  They are listed, and left out of the measures.
 - An isolate is right or wrong as a whole, for each measure in plan.json. The
   intervals are exact (Clopper-Pearson) ones over isolates.
 - Names of genes match if one is a broader name for the other, or if they are
@@ -122,8 +124,10 @@ def load_evidence(path, version):
                                 [r["run_id"]]):
                 genes[g["sample"]].add(g["name"])
             for i in db.execute("SELECT * FROM isolate WHERE run_id = ?", [r["run_id"]]):
+                i = {"qc": None, "qc_notes": None, **dict(i)}  # not in results of earlier versions
                 results[i["sample"]].append({"run": r, "type": i["sequence_type"] or "-", "genes": genes[i["sample"]],
-                                             "genome_fraction": i["genome_fraction"], "contigs": i["contigs"]})
+                                             "genome_fraction": i["genome_fraction"], "contigs": i["contigs"],
+                                             "qc": i["qc"], "qc_notes": i["qc_notes"]})
     return runs, others, results
 
 
@@ -156,12 +160,14 @@ def analyse(plan, runs, results):
 
     judged = [judge(isolates[s], r[0], types[s], answers[s], names) for s, r in results.items() if s in isolates]
     judged.sort(key=lambda j: j["run"]["started_at"])
+    failed = [j for j in judged if j["qc"] == "fail"]
+    judged = [j for j in judged if j["qc"] != "fail"]
     points, n = [], 0
     for run in runs:
         new = [j for j in judged if j["run"]["run_id"] == run["run_id"]]
         if new:
             n += len(new)
-            row = {"run": run, "n": n}
+            row = {"run": run, "n": n, "tried": n + sum(j["run"]["started_at"] <= run["started_at"] for j in failed)}
             for m in plan["measures"]:
                 k = sum(j["right"][m["id"]] for j in judged[:n])
                 row[m["id"]] = (k, *interval(k, n, plan["confidence"]))
@@ -176,7 +182,7 @@ def analyse(plan, runs, results):
         for g in j["extra_genes"]:
             genes[names.gene(g)]["extra"].append(j["id"])
     return {
-        "judged": judged, "points": points, "genes": genes,
+        "judged": judged, "failed": failed, "points": points, "genes": genes,
         "changed": sorted(s for s, r in results.items() if s in isolates
                           and any((x["type"], x["genes"]) != (r[0]["type"], r[0]["genes"]) for x in r[1:])),
         "repeated": sum(len(r) > 1 for s, r in results.items() if s in isolates),
@@ -186,8 +192,8 @@ def analyse(plan, runs, results):
 
 
 def verdict(plan, measure, point):
-    if point["n"] < plan["planned_isolates"]:
-        return "early", f"Not judged yet: {point['n']} of {plan['planned_isolates']} isolates"
+    if point["tried"] < plan["planned_isolates"]:
+        return "early", f"Not judged yet: {point['tried']} of {plan['planned_isolates']} isolates"
     return ("met", "Goal met") if point[measure["id"]][1] >= measure["goal"] else ("not-met", "Goal not met")
 
 
@@ -278,6 +284,9 @@ def write_report(path, plan, runs, others, a):
 
     run = runs[-1]
     notes = []
+    if a["failed"]:
+        notes.append("<strong>Not assessed, as the workflow failed their quality:</strong> "
+                     + e("; ".join(f"{j['id']} ({j['qc_notes']})" for j in a["failed"])) + ".")
     if a["no_result"]:
         notes.append(f"<strong>No result yet for isolates that were tried:</strong> {e(', '.join(a['no_result']))}. "
                      "They aren't counted, so the numbers may look better than they are.")
@@ -325,7 +334,7 @@ def main():
     if not a["points"]:
         sys.exit("There are no results of the planned isolates yet.")
     last = a["points"][-1]
-    print(f"{last['n']} of {plan['planned_isolates']} isolates, {len(a['points'])} run{'s' if len(a['points']) > 1 else ''}")
+    print(f"{last['tried']} of {plan['planned_isolates']} isolates, {len(a['failed'])} of them not assessed, {len(a['points'])} run{'s' if len(a['points']) > 1 else ''}")
     for m in plan["measures"]:
         k, low, high = last[m["id"]]
         print(f"  {m['title']}: {k} of {last['n']} ({pct(low)} to {pct(high)}). {verdict(plan, m, last)[1]}")
@@ -335,6 +344,8 @@ def main():
                   [("missed", "missed_genes"), ("unexpected", "extra_genes")] if j[key]]
         if wrong:
             print(f"  {j['id']}: {'; '.join(wrong)}")
+    for j in a["failed"]:
+        print(f"  {j['id']}: not assessed. {j['qc_notes']}")
     if a["no_result"]:
         print(f"  No result yet: {', '.join(a['no_result'])}")
     if a["changed"]:

@@ -1,3 +1,3 @@
-id,r1,r2,reference,mlst_scheme
-ecoli,data/reads/ecoli_R1.fastq.gz,data/reads/ecoli_R2.fastq.gz,data/genomes/ecoli.fasta.gz,
-klebsiella,data/reads/klebsiella_R1.fastq.gz,data/reads/klebsiella_R2.fastq.gz,data/genomes/klebsiella.fasta.gz,klebsiella
+id,r1,r2,reference,genome_size,mlst_scheme
+ecoli,data/reads/ecoli_R1.fastq.gz,data/reads/ecoli_R2.fastq.gz,data/genomes/ecoli.fasta.gz,5100000,
+klebsiella,data/reads/klebsiella_R1.fastq.gz,data/reads/klebsiella_R2.fastq.gz,data/genomes/klebsiella.fasta.gz,5500000,klebsiella
