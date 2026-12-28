@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Choose the isolates and write isolates.tsv. It was run once: run again, it
-may choose others, as FDA-ARGOS grows.
+"""Choose the isolates: isolates.tsv, to develop with, and held-out.tsv, to leave
+alone until the workflow is finished. It was run once: run again, it may choose
+others, as FDA-ARGOS grows.
 
 From FDA-ARGOS (PRJNA231221): for each species, the isolates that have a complete
 genome in RefSeq and paired Illumina reads for 30x coverage of it, in the order
 of the SHA-256 of their BioSample accessions. That order has nothing to do with
-what the isolates are like, and nobody chose it. Batches have two of each species.
+what the isolates are like, and nobody chose it. The first of each species are to
+develop with, in batches that have two of each, and the next are held out.
 """
 import csv
 import hashlib
@@ -17,7 +19,7 @@ import urllib.request
 PROJECT = "PRJNA231221"
 SPECIES = {"Escherichia coli": "ecoli_achtman_4", "Klebsiella pneumoniae": "klebsiella",
            "Staphylococcus aureus": "saureus"}
-BATCHES, PER_BATCH, COVERAGE = 4, 2, 30
+BATCHES, PER_BATCH, HELD_OUT, COVERAGE = 4, 2, 8, 30
 
 
 def get(url):
@@ -50,6 +52,13 @@ def genomes():
             return
 
 
+def write(name, rows):
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "w", newline="") as f:
+        w = csv.DictWriter(f, rows[0].keys(), delimiter="\t", lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
 def main():
     runs, found = reads(), {s: {} for s in SPECIES}
     for g in genomes():
@@ -69,16 +78,15 @@ def main():
                 "species": species, "mlst_scheme": SPECIES[species], "biosample": sample,
                 "run": run["run_accession"], "pairs": min(pairs, -(-need * pairs // int(run["base_count"]))),
                 "r1": run["r1"], "genome": "/".join([digits[:3], digits[3:6], digits[6:], name])}
-    rows = []
+    rows, held_out = [], []
     for species, samples in found.items():
         order = sorted(samples, key=lambda s: hashlib.sha256(s.encode()).hexdigest())
         print(f"{species}: {len(order)} isolates to choose from")
         rows += [{"batch": i // PER_BATCH + 1, **samples[s]} for i, s in enumerate(order[:BATCHES * PER_BATCH])]
+        held_out += [samples[s] for s in order[BATCHES * PER_BATCH:][:HELD_OUT]]
     rows.sort(key=lambda r: r["batch"])
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "isolates.tsv"), "w", newline="") as f:
-        w = csv.DictWriter(f, rows[0].keys(), delimiter="\t", lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
+    write("isolates.tsv", rows)
+    write("held-out.tsv", held_out)
 
 
 if __name__ == "__main__":

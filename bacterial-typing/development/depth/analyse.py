@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What broke at which depth: writes depth/results.tsv and prints a summary.
 
-Usage: depth/analyse.py EVIDENCE.db
+Usage: depth/analyse.py RUNS.db
 
 Compares the results in depth/depth.db with the known answers by the rules of
 report.py. Runs with the wrong genome size and with the right one are apart.
@@ -38,7 +38,11 @@ def main():
     for path in (sys.argv[1], os.path.join(HERE, "depth.db")):
         db = sqlite3.connect(path)
         db.row_factory = sqlite3.Row
-        for i in db.execute("SELECT * FROM isolate"):
+        seen = set()
+        for i in db.execute("SELECT i.* FROM isolate i JOIN run USING (run_id) ORDER BY started_at, row_no"):
+            if i["sample"] in seen:  # a later version of the workflow
+                continue
+            seen.add(i["sample"])
             r = reads[i["sample"]]
             genes = {g[0] for g in db.execute(
                 "SELECT name FROM gene WHERE kind = 'resistance gene' AND run_id = ? AND sample = ?",

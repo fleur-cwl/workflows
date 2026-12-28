@@ -1,0 +1,11 @@
+isolate	reason	note
+FDAARGOS_1309	name	abricate calls aac(6')-Ib-cr5 aac(6')-Ib-D181Y, on the finished genome too
+FDAARGOS_1281	name	abricate calls aac(6')-Ib-cr5 aac(6')-Ib-D181Y, on the finished genome too
+FDAARGOS_444	name, assembly	abricate calls aac(6')-Ib-cr5 aac(6')-Ib-D181Y, on the finished genome too. blaCTX-M and sul1 aren't in the assembly; not looked into
+FDAARGOS_6	name	abricate calls aac(6')-Ie::aph(2'')-Ia aph(2'')-Ii, at 83% identity, on the finished genome too
+FDAARGOS_2	known answer	The unexpected genes are on contigs that the finished genome mostly or wholly lacks. It is probably incomplete
+FDAARGOS_24	known answer	The unexpected gene is on a contig that the finished genome lacks. It is probably incomplete
+FDAARGOS_47	known answer	The unexpected genes are on contigs that the finished genome mostly or wholly lacks. It is probably incomplete
+FDAARGOS_629	known answer	The unexpected genes are on contigs that the finished genome mostly lacks. It is probably incomplete
+FDAARGOS_1327	reads	Three quarters of the reads are poor and trimmed away
+FDAARGOS_775	reads	Nearly half of the reads are poor and trimmed away

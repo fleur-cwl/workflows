@@ -82,7 +82,7 @@ The other isolates go on.
 | Reads, after trimming | less than 15x of the genome size | less than 25x | `--min_depth`, `--warn_depth` |
 | Assembly, from QUAST | shorter than 80% of the genome size, or longer than 120% | more than 500 contigs | `--min_length`, `--max_length`, `--warn_contigs` |
 
-**These limits are provisional.** They come from [an experiment](validation/depth/) with
+**These limits are provisional.** They come from [an experiment](development/depth/) with
 six isolates, not from a study of what is good enough for any use. The length is
 allowed to be 20% off because genomes of one species differ in size. An assembly that
 is too long may be a mix of two organisms; one that is too short may have parts
@@ -166,11 +166,10 @@ similar copies, and its exact name may be off. It matters here: one of the three
 to quinolones. Long reads tell the copies apart: see
 [nanopore-assembly](../nanopore-assembly/), with the same strain.
 
-## Building up evidence
+## Development
 
-[validation](validation/) shows how evidence that the workflow gets the right
-answers can be built up, a batch at a time, with 24 isolates that have finished
-genomes. It is a demonstration, not a validation.
+[development](development/) has 24 isolates with known answers, to find out what goes
+wrong, and whether a change of the workflow makes it better or worse.
 
 ## Other CWL runners
 

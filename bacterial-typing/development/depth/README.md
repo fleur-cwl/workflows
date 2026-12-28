@@ -5,15 +5,15 @@ An experiment for development: six isolates that the workflow got wholly right a
 QC limits for the workflow, not to set them.
 
 The workflow has since changed: it now needs the genome size, partly because of these
-results. To repeat the experiment, use the workflow and `evidence.db` of the commit
+results. To repeat the experiment, use the workflow and `runs.db` of the commit
 that added this file.
 
 ```bash
-depth/run.py evidence.db
+depth/run.py runs.db
 ```
 
 ```bash
-depth/analyse.py evidence.db
+depth/analyse.py runs.db
 ```
 
 This took 41 minutes with 16 CPUs. It runs one depth at a time and deletes the reads

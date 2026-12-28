@@ -1,0 +1,8 @@
+{
+  "confidence": 0.95,
+  "measures": [
+    {"id": "type",   "title": "Sequence type is right"},
+    {"id": "missed", "title": "No resistance gene missed"},
+    {"id": "extra",  "title": "No unexpected resistance gene"}
+  ]
+}

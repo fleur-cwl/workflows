@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """How much sequencing does the workflow need? Runs good isolates cut to lower depths.
 
-Usage: depth/run.py EVIDENCE.db [Fleur's options, such as --container-engine apptainer]
+Usage: depth/run.py RUNS.db [Fleur's options, such as --container-engine apptainer]
 
 - The isolates: of each species, the two with the most resistance genes, of those
-  that the workflow got wholly right in EVIDENCE.db and that keep at least 25x
+  that the workflow got wholly right in RUNS.db and that keep at least 25x
   after trimming.
 - The depths are of the raw reads, always the start of the same files. 30x is what
-  EVIDENCE.db has.
+  RUNS.db has.
 - As it is, the workflow lets shovill guess the size of the genome, and drop reads
   if there seem to be too many. Isolates where it dropped some are run again with
   the right size, in a copy of the workflow that passes it on ("size given").
@@ -63,9 +63,9 @@ def read_numbers(db, run, sample, isolate, raw_depth, size_given):
 
 
 def judged(evidence):
-    with open(os.path.join(TOP, "plan.json")) as f:
+    with open(os.path.join(TOP, "measures.json")) as f:
         plan = json.load(f)
-    runs, _, results = report.load_evidence(evidence, None)
+    runs, _, results = report.load_runs(evidence, None)
     return report.analyse(plan, runs, results)["judged"]
 
 

@@ -11,6 +11,6 @@ __pycache__/
 site/
 .cache/
 
-# Evidence and report of a validation
+# Results and report of development
 *.db
-bacterial-typing/validation/validation-report.html
+bacterial-typing/development/report-typing.html

@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""Compare the evidence so far with the known answers, and write a report.
+"""Compare the workflow's results with the known answers, and with those of its
+version before, and write a report.
 
-Usage: report.py [EVIDENCE.db] [-o REPORT.html] [--version HASH]
+Usage: report.py [RUNS.db] [-o REPORT.html] [--version HASH] [--before HASH]
 
-EVIDENCE.db is what `fleur export` made (default: evidence.db). Everything is
-worked out from it again each time, by these rules:
+RUNS.db is what `fleur export` made (default: runs.db). Everything is worked out
+from it again each time, by these rules:
 
-- Only runs of one version of the workflow count together: the latest one's, or
-  that of --version. The version is Fleur's hash of the workflow's files, and
-  the resistance database.
-- The first result of an isolate counts. Later ones don't replace it, but are
-  reported if they differ.
+- Only runs of one version of the workflow count together. The version is Fleur's
+  hash of the workflow's files, and the resistance database.
+- The first result of an isolate with a version counts. Later ones don't replace it,
+  but are reported if they differ.
 - Isolates that the workflow itself failed for their quality aren't right or wrong.
   They are listed, and left out of the measures.
-- An isolate is right or wrong as a whole, for each measure in plan.json. The
+- An isolate is right or wrong as a whole, for each measure in measures.json. The
   intervals are exact (Clopper-Pearson) ones over isolates.
 - Names of genes match if one is a broader name for the other, or if they are
   alleles of the same gene (see answers/gene-names.tsv).
 - These count neither as missed nor as unexpected: genes that are incomplete in
   the finished genome (under 80% of it, or interrupted), and those outside NCBI's
   core set of resistance genes, such as the blaEC that every E. coli has.
-- The goals are judged once, when the planned isolates are all there.
+- notes.tsv, on why isolates differ, is shown but changes no count.
 """
 import argparse
 import collections
@@ -91,9 +91,9 @@ class Names:
         return a in self.broader(b) or b in self.broader(a) or self.gene(a) == self.gene(b)
 
 
-# --- The evidence
+# --- The results
 
-def load_evidence(path, version):
+def load_runs(path, version):
     if not os.path.exists(path):
         sys.exit(f"There is no {path}. Make it with `fleur export --db {path}`.")
     db = sqlite3.connect(path)
@@ -107,13 +107,14 @@ def load_evidence(path, version):
     if not runs:
         sys.exit(f"{path} has no runs of bacterial-typing.cwl.")
     if version:
-        chosen = {r["version"] for r in runs if (r["workflow_hash"] or "").startswith(version)}
+        chosen = {r["version"] for r in runs if r["version"].startswith(version)}
         if len(chosen) != 1:
             sys.exit(f"{len(chosen)} versions match {version}.")
         chosen = chosen.pop()
     else:
         chosen = runs[-1]["version"]
-    others = len({r["version"] for r in runs} - {chosen})
+    versions = list(dict.fromkeys(r["version"] for r in runs))  # in the order of their first runs
+    earlier = versions[:versions.index(chosen)]
     runs = [r for r in runs if r["version"] == chosen]
 
     results = collections.defaultdict(list)  # sample: its results, first to last
@@ -128,7 +129,7 @@ def load_evidence(path, version):
                 results[i["sample"]].append({"run": r, "type": i["sequence_type"] or "-", "genes": genes[i["sample"]],
                                              "genome_fraction": i["genome_fraction"], "contigs": i["contigs"],
                                              "qc": i["qc"], "qc_notes": i["qc_notes"]})
-    return runs, others, results
+    return runs, earlier, results
 
 
 def judge(isolate, result, answer_type, answer_genes, names):
@@ -167,7 +168,7 @@ def analyse(plan, runs, results):
         new = [j for j in judged if j["run"]["run_id"] == run["run_id"]]
         if new:
             n += len(new)
-            row = {"run": run, "n": n, "tried": n + sum(j["run"]["started_at"] <= run["started_at"] for j in failed)}
+            row = {"run": run, "n": n}
             for m in plan["measures"]:
                 k = sum(j["right"][m["id"]] for j in judged[:n])
                 row[m["id"]] = (k, *interval(k, n, plan["confidence"]))
@@ -191,10 +192,23 @@ def analyse(plan, runs, results):
     }
 
 
-def verdict(plan, measure, point):
-    if point["tried"] < plan["planned_isolates"]:
-        return "early", f"Not judged yet: {point['tried']} of {plan['planned_isolates']} isolates"
-    return ("met", "Goal met") if point[measure["id"]][1] >= measure["goal"] else ("not-met", "Goal not met")
+def state(j):
+    """What is wrong with an isolate's answers, or that it wasn't assessed."""
+    if j["qc"] == "fail":
+        return "not assessed"
+    wrong = [] if j["type_right"] else [f"type {j['type']}, should be {j['answer_type']}"]
+    wrong += [f"{what} {', '.join(j[key])}" for what, key in
+              [("missed", "missed_genes"), ("unexpected", "extra_genes")] if j[key]]
+    return "; ".join(wrong) or "right"
+
+
+def compare(old, new):
+    """What changed between two versions, for the isolates that both have."""
+    old, new = ({j["id"]: state(j) for j in a["judged"] + a["failed"]} for a in (old, new))
+    both = [i for i in old if i in new]
+    counts = [[sum(v[i] == "right" for i in both), sum(v[i] not in ("right", "not assessed") for i in both),
+               sum(v[i] == "not assessed" for i in both)] for v in (old, new)]
+    return {"isolates": len(both), "counts": counts, "changed": [(i, old[i], new[i]) for i in both if old[i] != new[i]]}
 
 
 # --- The report
@@ -203,10 +217,10 @@ def pct(x):
     return f"{100 * x:.0f}%"
 
 
-def chart(plan, m, points):
+def chart(planned, m, points):
     """How the share of isolates that are right, and its interval, developed."""
     w, h, left, right, top, bottom = 340, 230, 40, 14, 14, 36
-    x = lambda n: left + (w - left - right) * n / plan["planned_isolates"]
+    x = lambda n: left + (w - left - right) * n / planned
     y = lambda p: top + (h - top - bottom) * (1 - p)
     out = [f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{html.escape(m["title"])}, by number of isolates. '
            'The values are in the table below.">']
@@ -216,8 +230,6 @@ def chart(plan, m, points):
     for q in points:
         out.append(f'<text class="tick" x="{x(q["n"]):.1f}" y="{h - bottom + 16}" text-anchor="middle">{q["n"]}</text>')
     out.append(f'<text class="tick" x="{(left + w - right) / 2}" y="{h - 4}" text-anchor="middle">isolates</text>')
-    out.append(f'<path class="goal" d="M{left} {y(m["goal"]):.1f}H{w - right}"/>'
-               f'<text class="tick" x="{left + 4}" y="{y(m["goal"]) + 14:.1f}">goal {pct(m["goal"])}</text>')
     xs = [(x(q["n"]), *[y(v) for v in (q[m["id"]][0] / q["n"], *q[m["id"]][1:])]) for q in points]
     if len(xs) > 1:
         out.append('<path class="band" d="M' + "L".join(f"{a:.1f} {hi:.1f}" for a, _, _, hi in xs)
@@ -228,7 +240,7 @@ def chart(plan, m, points):
         out.append(f'<path class="whisker" d="M{a:.1f} {hi:.1f}V{lo:.1f}"/><circle class="dot" cx="{a:.1f}" cy="{p:.1f}" r="5"/>'
                    f'<rect class="hit" tabindex="0" x="{a - 14:.1f}" y="{top}" width="28" height="{h - top - bottom}" '
                    f'data-value="{k} of {q["n"]} ({pct(k / q["n"])})" '
-                   f'data-label="95% interval: {pct(low)} to {pct(high)}. Goal: {pct(m["goal"])}"/>')
+                   f'data-label="95% interval: {pct(low)} to {pct(high)}"/>')
     return "".join(out) + "</svg>"
 
 
@@ -239,18 +251,29 @@ def table(header, rows, numbers=()):
             + "".join(line("td", r) for r in rows) + "</tbody></table></div>")
 
 
-def write_report(path, plan, runs, others, a):
+def write_report(path, plan, runs, a, old_runs, old):
     e = html.escape
     last, measures, judged = a["points"][-1], plan["measures"], a["judged"]
-    icon = {"met": "✓", "not-met": "✕", "early": "…"}
+    planned = len(read_tsv("isolates.tsv"))
+    notes_on = {n["isolate"]: n for n in read_tsv("notes.tsv")}
     cards = []
     for m in measures:
         k, low, high = last[m["id"]]
-        state, words = verdict(plan, m, last)
+        before = f' Version before: {old["points"][-1][m["id"]][0]} of {old["points"][-1]["n"]}.' if old else ""
         cards.append(f'<section class="card"><h3>{e(m["title"])}</h3><p class="big">{k} of {last["n"]}</p>'
-                     f'<p class="sub">95% interval: {pct(low)} to {pct(high)}</p>'
-                     f'<p class="state {state}"><span aria-hidden="true">{icon[state]}</span> {words}</p>'
-                     f'{chart(plan, m, a["points"])}</section>')
+                     f'<p class="sub">95% interval: {pct(low)} to {pct(high)}.{before}</p>'
+                     f'{chart(planned, m, a["points"])}</section>')
+
+    version = lambda r: f"{e((r['workflow_commit'] or 'unknown')[:7])}, files {e((r['workflow_hash'] or 'unknown')[:10])}"
+    if old:
+        c = compare(old, a)
+        changes = (f"<p>The {c['isolates']} isolates that both versions have:</p>"
+                   + table(["Version", "Right", "With differences", "Not assessed"],
+                           [["Before: " + version(old_runs[-1]), *c["counts"][0]], ["Now: " + version(runs[-1]), *c["counts"][1]]], {1, 2, 3})
+                   + (table(["Isolate", "Before", "Now"], [[e(i), e(x), e(y)] for i, x, y in c["changed"]])
+                      if c["changed"] else "<p>No isolate changed.</p>"))
+    else:
+        changes = "<p>There is no earlier version to compare with.</p>"
 
     progress = table(["Run", "Started (UTC)", "Isolates"] + [e(m["title"]) for m in measures],
                      [[e(q["run"]["name"]), q["run"]["started_at"][:16].replace("T", " "), q["n"]]
@@ -267,11 +290,11 @@ def write_report(path, plan, runs, others, a):
 
     wrong = [j for j in judged if not all(j["right"].values())]
     differences = table(
-        ["Isolate", "Species", "Sequence type", "Missed", "Unexpected", "Genome covered"],
+        ["Isolate", "Species", "Sequence type", "Missed", "Unexpected", "Why, as far as we know"],
         [[e(j["id"]), f"<i>{e(j['species'])}</i>",
           e(j["type"]) if j["type_right"] else f"{e(j['type'])}, should be {e(j['answer_type'])}",
           e(", ".join(j["missed_genes"])) or "–", e(", ".join(j["extra_genes"])) or "–",
-          "–" if j["genome_fraction"] is None else f"{j['genome_fraction']:.1f}%"] for j in wrong], {5}) \
+          e(notes_on[j["id"]]["note"]) if j["id"] in notes_on else "Not looked into"] for j in wrong]) \
         if wrong else "<p>None.</p>"
 
     present = sum(g["present"] for g in a["genes"].values())
@@ -295,26 +318,22 @@ def write_report(path, plan, runs, others, a):
                      "The first result counts.")
     elif a["repeated"]:
         notes.append(f"{a['repeated']} isolates were run again, with the same results.")
-    if others:
-        notes.append(f"The evidence also has runs of {others} other version{'s' if others > 1 else ''} of the workflow. They aren't counted.")
     if a["unplanned"]:
         notes.append(f"Not counted, as they aren't in the plan: {e(', '.join(a['unplanned']))}.")
     if any(r["workflow_modified"] for r in runs):
         notes.append("Some runs used workflow files that weren't committed to git.")
-    facts = [("Workflow", f"commit {e((run['workflow_commit'] or 'unknown')[:10])}, files {e((run['workflow_hash'] or 'unknown')[:10])}"),
+    facts = [("Workflow", "commit " + version(run)), ("Isolates", f"{len(judged) + len(a['failed'])}, {len(judged)} of them assessed"),
              ("Resistance database", e(run["database"])),
              ("Run with", "Fleur " + e(", ".join(sorted({r["fleur_version"] or "unknown" for r in runs}))))]
 
     with open(os.path.join(HERE, "report.html")) as f:
         page = f.read()
     for key, value in {
-        "CARDS": "".join(cards), "PROGRESS": progress, "SPECIES": by_species, "DIFFERENCES": differences,
+        "CARDS": "".join(cards), "CHANGES": changes, "PROGRESS": progress, "SPECIES": by_species, "DIFFERENCES": differences,
         "GENES": by_gene, "NOTES": "".join(f"<p class=note>{n}</p>" for n in notes),
         "FACTS": "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in facts),
         "GENE_TOTALS": f"Of {present} genes in the finished genomes, {present - missed} were found and {missed} missed; "
                        f"{extra} more were unexpected.",
-        "GOAL": e("; ".join(f"{m['title'].lower()}, {pct(m['goal'])}" for m in measures)),
-        "PLANNED": str(plan["planned_isolates"]),
     }.items():
         page = page.replace("{{" + key + "}}", value)
     with open(path, "w") as f:
@@ -322,35 +341,44 @@ def write_report(path, plan, runs, others, a):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Compare the evidence so far with the known answers.")
-    p.add_argument("evidence", nargs="?", default="evidence.db")
-    p.add_argument("-o", "--output", default="validation-report.html")
+    p = argparse.ArgumentParser(description="Compare the workflow's results with the known answers.")
+    p.add_argument("runs", nargs="?", default="runs.db")
+    p.add_argument("-o", "--output", default="report-typing.html")
     p.add_argument("--version", help="the start of a workflow's hash (default: the latest run's)")
+    p.add_argument("--before", help="the version to compare it with (default: the one before)")
     args = p.parse_args()
-    with open(os.path.join(HERE, "plan.json")) as f:
+    with open(os.path.join(HERE, "measures.json")) as f:
         plan = json.load(f)
-    runs, others, results = load_evidence(args.evidence, args.version)
+    runs, earlier, results = load_runs(args.runs, args.version)
     a = analyse(plan, runs, results)
     if not a["points"]:
-        sys.exit("There are no results of the planned isolates yet.")
+        sys.exit("There are no assessed results of the isolates yet.")
+    old_runs = old = None
+    if args.before or earlier:
+        old_runs, _, old_results = load_runs(args.runs, args.before or earlier[-1])
+        old = analyse(plan, old_runs, old_results)
+        if not old["points"]:
+            old = None
+
     last = a["points"][-1]
-    print(f"{last['tried']} of {plan['planned_isolates']} isolates, {len(a['failed'])} of them not assessed, {len(a['points'])} run{'s' if len(a['points']) > 1 else ''}")
+    print(f"{len(a['judged']) + len(a['failed'])} isolates, {len(a['failed'])} not assessed")
     for m in plan["measures"]:
         k, low, high = last[m["id"]]
-        print(f"  {m['title']}: {k} of {last['n']} ({pct(low)} to {pct(high)}). {verdict(plan, m, last)[1]}")
-    for j in a["judged"]:
-        wrong = [] if j["type_right"] else [f"sequence type {j['type']}, should be {j['answer_type']}"]
-        wrong += [f"{what} {', '.join(j[key])}" for what, key in
-                  [("missed", "missed_genes"), ("unexpected", "extra_genes")] if j[key]]
-        if wrong:
-            print(f"  {j['id']}: {'; '.join(wrong)}")
-    for j in a["failed"]:
-        print(f"  {j['id']}: not assessed. {j['qc_notes']}")
+        print(f"  {m['title']}: {k} of {last['n']} ({pct(low)} to {pct(high)})")
+    for j in a["judged"] + a["failed"]:
+        if state(j) != "right":
+            print(f"  {j['id']}: {state(j)}" + (f" ({j['qc_notes']})" if j["qc"] == "fail" else ""))
     if a["no_result"]:
         print(f"  No result yet: {', '.join(a['no_result'])}")
     if a["changed"]:
         print(f"  Different when run again: {', '.join(a['changed'])}")
-    write_report(args.output, plan, runs, others, a)
+    if old:
+        c = compare(old, a)
+        print(f"Since the version before, on {c['isolates']} isolates (right / with differences / not assessed):")
+        print("  " + " -> ".join(" / ".join(map(str, n)) for n in c["counts"]))
+        for i, x, y in c["changed"]:
+            print(f"  {i}: {x}\n      now: {y}")
+    write_report(args.output, plan, runs, a, old_runs, old)
     print(f"Report: {args.output}")
 
 
