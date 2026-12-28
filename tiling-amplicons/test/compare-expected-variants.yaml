@@ -1,0 +1,55 @@
+# How to compare variants.tsv with expected-variants.tsv
+schema_version: "1.0"
+metadata:
+  id: org.fleur-cwl.tiling-amplicons.expected-variants
+  revision: "1.0.0"
+  title: Variants against an earlier run
+  description: The same variants, with frequencies within 5%
+fields:
+  record_key: [sample, segment, position, ref, alt]
+  in_scope: [sample, segment, position, ref, alt, kind, frequency]
+  definitions:
+    sample:
+      source_fields: {reference: sample, query: sample}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    segment:
+      source_fields: {reference: segment, query: segment}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    position:
+      source_fields: {reference: position, query: position}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    ref:
+      source_fields: {reference: ref, query: ref}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    alt:
+      source_fields: {reference: alt, query: alt}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    kind:
+      source_fields: {reference: kind, query: kind}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    frequency:
+      source_fields: {reference: frequency, query: frequency}
+      required: {reference: true, query: true}
+      logical_type: decimal
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator:
+        name: numeric_tolerance
+        parameters: {relative_tolerance: "0.05"}

@@ -1,0 +1,12 @@
+# The test data as a job file, for runners without samplesheets
+scheme: artic-sars-cov-2/400/v4.0.0
+samples:
+  - id: ERR7367919
+    r1: {class: File, path: data/ERR7367919_1.fastq.gz, format: http://edamontology.org/format_1930}
+    r2: {class: File, path: data/ERR7367919_2.fastq.gz, format: http://edamontology.org/format_1930}
+  - id: ERR7367158
+    r1: {class: File, path: data/ERR7367158_1.fastq.gz, format: http://edamontology.org/format_1930}
+    r2: {class: File, path: data/ERR7367158_2.fastq.gz, format: http://edamontology.org/format_1930}
+  - id: ERR7375698
+    r1: {class: File, path: data/ERR7375698_1.fastq.gz, format: http://edamontology.org/format_1930}
+    r2: {class: File, path: data/ERR7375698_2.fastq.gz, format: http://edamontology.org/format_1930}

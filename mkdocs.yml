@@ -57,4 +57,5 @@ nav:
   - Metagenomic profiling: metagenomic-profiling.md
   - Bacterial typing: bacterial-typing.md
   - Nanopore assembly: nanopore-assembly.md
+  - Tiling amplicons: tiling-amplicons.md
   - Development: development.md

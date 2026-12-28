@@ -1,0 +1,4 @@
+sample	qc	qc_notes	read_pairs	genome_covered	mean_depth	amplicons_low	substitutions	insertions	deletions	mixed_positions
+ERR7367919	pass	-	194821	99.58	673	0	40	0	3	0
+ERR7367158	pass	-	183672	99.58	638	0	42	0	4	0
+ERR7375698	warn	88.4% of the genome covered, better 90%	169565	88.35	543	9	36	0	3	6

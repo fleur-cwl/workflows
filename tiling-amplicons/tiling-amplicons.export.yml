@@ -1,0 +1,40 @@
+# Which results `fleur export` loads into which database tables (experimental:
+# https://github.com/fleur-cwl/fleur/blob/sql-export/docs/export.md).
+tables:
+  sample:
+    output: summary
+    key: [sample]
+    missing: [NA, "-"]
+    columns:
+      sample: text
+      qc: text
+      qc_notes: text
+      read_pairs: integer
+      genome_covered: real
+      mean_depth: integer
+      amplicons_low: integer
+      substitutions: integer
+      insertions: integer
+      deletions: integer
+      mixed_positions: integer
+  variant:
+    output: variants
+    key: [sample, segment, position, ref, alt]
+    columns:
+      sample: text
+      segment: text
+      position: integer
+      ref: text
+      alt: text
+      kind: text
+      frequency: real
+      depth: integer
+  amplicon:
+    output: amplicons
+    key: [sample, amplicon]
+    columns:
+      sample: text
+      amplicon: text
+      start: integer
+      end: integer
+      read_pairs: integer
