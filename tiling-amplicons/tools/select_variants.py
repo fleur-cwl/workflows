@@ -2,7 +2,9 @@
 """Decide which of freebayes' variants go into the consensus genome.
 
 consensus.vcf  the variants to apply, each with a ConsensusTag: "fixed", or
-               "ambiguous" for a base that only some of the reads have
+               "ambiguous" for a base that only some of the reads have, or
+               "one_strand" for one that isn't applied, as only the reads of one
+               strand have it: an error of the sequencing, not a mixture
 mask.txt       the positions with too few reads
 
 Adapted from process_gvcf.py of artic-network/amplicon-nf
@@ -11,6 +13,7 @@ artic-network/amplicon-nf team), which is based on the Illumina workflow of
 https://github.com/jts/ncov2019-artic-nf by Jared Simpson.
 """
 import argparse
+import re
 from collections import defaultdict
 
 import pysam
@@ -33,8 +36,10 @@ def indel(header, record, frequencies):
 
 
 def substitutions(header, record, frequencies):
-    """Of each position of the variant, the most frequent base that isn't the reference's."""
-    found = []
+    """Of each position of the variant, the most frequent base that isn't the reference's,
+    with its number of reads and that of all reads on the forward and the reverse strand."""
+    info, found = record.info, []
+    reads = info["SRF"] + sum(info["SAF"]), info["SRR"] + sum(info["SAR"])
     for i, ref in enumerate(record.ref):
         bases = defaultdict(float)
         for alt, frequency in zip(record.alts, frequencies):
@@ -42,8 +47,44 @@ def substitutions(header, record, frequencies):
                 bases[alt[i]] += frequency
         if bases:
             base = max("ACGT", key=lambda b: bases[b])
-            found.append(new_record(header, record, record.pos + i, ref, base, bases[base]))
+            r = new_record(header, record, record.pos + i, ref, base, bases[base])
+            has = [alt[i] == base for alt in record.alts]
+            r.info["FWD"] = sum(n for n, x in zip(info["SAF"], has) if x), reads[0]
+            r.info["REV"] = sum(n for n, x in zip(info["SAR"], has) if x), reads[1]
+            found.append(r)
     return found
+
+
+def single_amplicon(primer_bed, depths):
+    """The positions, by segment, that are between the primers of just one amplicon."""
+    ends = defaultdict(lambda: {"LEFT": [], "RIGHT": []})
+    with open(primer_bed) as f:
+        for line in f:
+            name = re.search(r"_(\d+)_(LEFT|RIGHT)", line)
+            if name and line[0] != "#":
+                segment, start, end = line.split("\t")[:3]
+                ends[segment, name[1]][name[2]].append(int(end) if name[2] == "LEFT" else int(start))
+    count = {segment: [0] * (len(d) + 1) for segment, d in depths.items()}
+    for (segment, _), x in ends.items():
+        if segment in count and x["LEFT"] and x["RIGHT"]:
+            for i in range(min(x["LEFT"]) + 1, min(max(x["RIGHT"]), len(depths[segment])) + 1):
+                count[segment][i] += 1
+    return {segment: {i for i, n in enumerate(c) if n == 1} for segment, c in count.items()}
+
+
+def tag_mixed(r, single, min_depth, min_strand_frequency):
+    """What to do with a base that only some of the reads have. Both bases of a real
+    mixture are on both strands. That can only be told if both have enough reads, and
+    not where amplicons overlap: the strands may be from different ones there, of which
+    one may have amplified just one of the viruses."""
+    strands = [r.info["FWD"], r.info["REV"]]
+    if r.pos not in single[r.chrom] or min(reads for _, reads in strands) < min_depth:
+        return "ambiguous"
+    base = min(n / reads for n, reads in strands) >= min_strand_frequency
+    others = min(1 - n / reads for n, reads in strands) >= min_strand_frequency
+    if base == others:  # both are real, or it can't be told which is
+        return "ambiguous"
+    return "fixed" if base else "one_strand"
 
 
 def ranges(positions):
@@ -60,16 +101,21 @@ def ranges(positions):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("gvcf")
+    p.add_argument("primer_bed")
     p.add_argument("--min-depth", type=int, required=True)
     p.add_argument("--min-frequency", type=float, required=True)
     p.add_argument("--fixed-frequency", type=float, required=True)
+    p.add_argument("--min-strand-frequency", type=float, required=True)
     a = p.parse_args()
 
     vcf = pysam.VariantFile(a.gvcf)
     header = vcf.header
     header.info.add("VAF", "A", "Float", "Share of the reads that have the variant")
-    header.info.add("ConsensusTag", 1, "String", "How to put it into the consensus: fixed or ambiguous")
+    header.info.add("ConsensusTag", 1, "String", "How to put it into the consensus: fixed, ambiguous, or one_strand (not)")
+    header.info.add("FWD", 2, "Integer", "Reads on the forward strand: those with the variant, and all")
+    header.info.add("REV", 2, "Integer", "Reads on the reverse strand: those with the variant, and all")
     depths = {name: [0] * contig.length for name, contig in header.contigs.items()}
+    single = single_amplicon(a.primer_bed, depths)
     current = None
     with pysam.VariantFile("consensus.vcf", "w", header=header) as out:
         for record in vcf:
@@ -89,7 +135,7 @@ def main():
             for r in (indel if is_indel else substitutions)(header, record, frequencies):
                 if r.info["VAF"][0] >= a.min_frequency:
                     fixed = is_indel or r.info["VAF"][0] > a.fixed_frequency
-                    r.info["ConsensusTag"] = "fixed" if fixed else "ambiguous"
+                    r.info["ConsensusTag"] = "fixed" if fixed else tag_mixed(r, single, a.min_depth, a.min_strand_frequency)
                     out.write(r)
 
     with open("mask.txt", "w") as f:

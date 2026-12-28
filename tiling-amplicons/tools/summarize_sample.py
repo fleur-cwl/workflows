@@ -34,6 +34,8 @@ def variants(path):
                 continue
             segment, position, _, ref, alt, _, _, info = line.rstrip("\n").split("\t")[:8]
             info = dict(x.split("=", 1) for x in info.split(";") if "=" in x)
+            if info["ConsensusTag"] == "one_strand":
+                continue  # an error, that isn't in the genome
             kind = ("mixed" if info["ConsensusTag"] == "ambiguous" else "substitution" if len(ref) == len(alt)
                     else "deletion" if len(ref) > len(alt) else "insertion")
             found.append([segment, int(position), ref, alt, kind, f"{float(info['VAF']):.3f}", info["DP"]])

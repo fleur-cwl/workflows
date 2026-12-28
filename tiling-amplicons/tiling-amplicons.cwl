@@ -64,6 +64,10 @@ inputs:
     type: float
     default: 0.8
     doc: Bases in a larger share of the reads replace the reference; those in between make a mixed position, such as Y for C or T.
+  min_strand_frequency:
+    type: float
+    default: 0.05
+    doc: A mixed position needs both bases in at least this share of the forward reads and of the reverse reads; 0 = don't check.
   min_covered:
     type: float
     default: 50
@@ -98,6 +102,7 @@ steps:
       min_depth: min_depth
       min_frequency: min_frequency
       fixed_frequency: fixed_frequency
+      min_strand_frequency: min_strand_frequency
       min_covered: min_covered
       warn_covered: warn_covered
     out: [summary, variants, amplicons, consensus, vcf, mapped_reads, fastp_report]

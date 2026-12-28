@@ -93,6 +93,8 @@ genome has an N in place of its last base.
 
 - All the samples of a run must have been made with the same primers, and the
   version of the scheme matters.
+- Mixed positions that only the reads of one strand show are errors of the sequencing, and are left out, except
+  where amplicons overlap.
 - Human reads aren't removed. Do that before you share the reads.
 - Only tested with SARS-CoV-2 and one primer scheme so far. Nanopore reads aren't supported.
 

@@ -25,6 +25,7 @@ inputs:
   min_depth: int
   min_frequency: float
   fixed_frequency: float
+  min_strand_frequency: float
   min_covered: float
   warn_covered: float
 
@@ -79,9 +80,11 @@ steps:
     when: $(inputs.gvcf !== null)
     in:
       gvcf: find_variants/gvcf
+      primer_bed: primer_bed
       min_depth: min_depth
       min_frequency: min_frequency
       fixed_frequency: fixed_frequency
+      min_strand_frequency: min_strand_frequency
     out: [variants, mask]
 
   make_consensus:

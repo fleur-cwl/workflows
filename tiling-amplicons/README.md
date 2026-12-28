@@ -68,13 +68,14 @@ All the samples of a run must have been made with the same primers. Give them as
 
 The version matters: with another version's primers, some may be left in the reads.
 
-These options have the defaults of amplicon-nf:
+These options have the defaults of amplicon-nf, which doesn't have `--min_strand_frequency`:
 
 | Option | Default | |
 |---|---|---|
 | `--min_depth` | 20 | Positions with fewer reads become N |
 | `--min_frequency` | 0.2 | Ignore bases in a smaller share of the reads |
 | `--fixed_frequency` | 0.8 | Bases in a larger share of the reads replace the reference's. Those in between make a mixed position, such as Y for C or T |
+| `--min_strand_frequency` | 0.05 | A mixed position needs both bases in at least this share of the forward reads and of the reverse reads. A base that only one strand has is an error of the sequencing. Not checked where amplicons overlap, or with fewer than `--min_depth` reads on a strand. 0 = don't check anywhere |
 | `--depth` | 200 | Read pairs to use of each amplicon at most; 0 = all |
 | `--min_mapping_quality` | 20 | Leave out reads that map with less certainty |
 | `--primer_distance` | 35 | How many bases from a primer's end a read may start and still be of that primer |
@@ -91,7 +92,7 @@ share them. The reads in the BAM files are only those that map to the virus.
 | `variants.tsv` | One row per difference from the reference: position, bases, share of the reads that have it, and depth |
 | `amplicons.tsv` | One row per sample and amplicon, with its number of read pairs |
 | `genomes.fasta` | The consensus genomes of all the samples, to upload to [Nextclade](https://clades.nextstrain.org/), for example |
-| `<sample>.fasta`, `<sample>.vcf.gz` | The consensus genome of one sample, and the variants in it |
+| `<sample>.fasta`, `<sample>.vcf.gz` | The consensus genome of one sample, and the variants in it. Bases that only one strand has are in the VCF too, as `one_strand`, but not in the genome |
 | `<sample>.bam` | The reads that it is from, without their primers, to view with [IGV](https://igv.org/) |
 | `<sample>.fastp.html` | Report on the reads, before and after trimming. Its charts need internet access |
 
@@ -139,11 +140,23 @@ the `adviso-compare` on your `PATH`, or else runs version 1.0.0 with
 | ERR7375698: 2, 210 and 15451 not found | The published genome is from all of the reads. Of the fifth used here, at most one covers these positions |
 | ERR7375698: 3738 and 7400 unexpected | Mixed positions, where 21% of the reads have another base: just over the limit of 20% |
 
+### The check for both strands
+
+Some mixed positions are errors of the sequencing: only the reads of one strand have the second base, although
+both strands are from the same PCR product. In 20 samples of the same kind as these, with up to 300,000 read
+pairs each, 15 had such an error at position 25336, in up to a quarter of the reads. This is close to the limit of 20%, so chance
+decided which genomes had it.
+
+`--min_strand_frequency` takes them out. It doesn't check where two amplicons overlap: there, the strands may be from
+different PCR products, of which one may have amplified only one of two viruses in a sample.
+
 ### Compared with amplicon-nf
 
 On the same reads, amplicon-nf (commit `6ab5fd6`) makes the same three genomes, base
 for base, including which positions are N. That is one virus, one primer scheme and
 three samples, so it doesn't say how the two compare on others.
+
+amplicon-nf has no check for both strands, so on other samples it may have more mixed positions.
 
 Left out here, to keep it simple: Nanopore reads, removing human reads, FastQC and
 MultiQC, HTML reports, Nextclade, files for submission to Pathoplexus, and schemes
