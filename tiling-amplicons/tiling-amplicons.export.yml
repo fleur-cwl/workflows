@@ -17,6 +17,7 @@ tables:
       insertions: integer
       deletions: integer
       mixed_positions: integer
+      strand_check_skipped: integer
   variant:
     output: variants
     key: [sample, segment, position, ref, alt]
@@ -29,6 +30,7 @@ tables:
       kind: text
       frequency: real
       depth: integer
+      strand_check: text
   amplicon:
     output: amplicons
     key: [sample, amplicon]

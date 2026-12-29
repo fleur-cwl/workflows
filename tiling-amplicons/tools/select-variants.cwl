@@ -4,7 +4,9 @@ label: Decide what goes into the consensus genome
 doc: |
   Sorts the differences into those that nearly all reads have (fixed) and those
   that only some have (ambiguous), and lists the positions with too few reads. Bases
-  that only the reads of one strand have are errors, and left out, except where amplicons overlap.
+  that only the reads of one strand have are errors, and left out, except where amplicons
+  overlap. Mixed positions with too few reads on a strand to tell are kept, and marked in
+  the VCF (StrandCheck=few_reads).
 baseCommand: python3
 hints:
   DockerRequirement:

@@ -7,7 +7,7 @@ metadata:
   description: The same variants, with frequencies within 5%
 fields:
   record_key: [sample, segment, position, ref, alt]
-  in_scope: [sample, segment, position, ref, alt, kind, frequency]
+  in_scope: [sample, segment, position, ref, alt, kind, frequency, strand_check]
   definitions:
     sample:
       source_fields: {reference: sample, query: sample}
@@ -53,3 +53,9 @@ fields:
       comparator:
         name: numeric_tolerance
         parameters: {relative_tolerance: "0.05"}
+    strand_check:
+      source_fields: {reference: strand_check, query: strand_check}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
