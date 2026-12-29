@@ -4,7 +4,9 @@
 consensus.vcf  the variants to apply, each with a ConsensusTag: "fixed", or
                "ambiguous" for a base that only some of the reads have, or
                "one_strand" for one that isn't applied, as only the reads of one
-               strand have it: an error of the sequencing, not a mixture
+               strand have it: an error of the sequencing, not a mixture.
+               StrandCheck says whether that was checked: "done", "few_reads" or
+               "overlap"
 mask.txt       the positions with too few reads
 
 Adapted from process_gvcf.py of artic-network/amplicon-nf
@@ -72,14 +74,19 @@ def single_amplicon(primer_bed, depths):
     return {segment: {i for i, n in enumerate(c) if n == 1} for segment, c in count.items()}
 
 
-def tag_mixed(r, single, min_depth, min_strand_frequency):
-    """What to do with a base that only some of the reads have. Both bases of a real
-    mixture are on both strands. That can only be told if both have enough reads, and
-    not where amplicons overlap: the strands may be from different ones there, of which
-    one may have amplified just one of the viruses."""
+def strand_check(r, single, min_depth):
+    """Whether the strands of a mixed position can be compared: "done" if so, or why not.
+    Not where amplicons overlap: the strands may be from different ones there, of which
+    one may have amplified just one of the viruses. Elsewhere, both need enough reads."""
+    if r.pos not in single[r.chrom]:
+        return "overlap"
+    return "few_reads" if min(r.info["FWD"][1], r.info["REV"][1]) < min_depth else "done"
+
+
+def tag_mixed(r, min_strand_frequency):
+    """What to do with a base that only some of the reads have, where the strands can be
+    compared. Both bases of a real mixture are on both strands."""
     strands = [r.info["FWD"], r.info["REV"]]
-    if r.pos not in single[r.chrom] or min(reads for _, reads in strands) < min_depth:
-        return "ambiguous"
     base = min(n / reads for n, reads in strands) >= min_strand_frequency
     others = min(1 - n / reads for n, reads in strands) >= min_strand_frequency
     if base == others:  # both are real, or it can't be told which is
@@ -112,6 +119,8 @@ def main():
     header = vcf.header
     header.info.add("VAF", "A", "Float", "Share of the reads that have the variant")
     header.info.add("ConsensusTag", 1, "String", "How to put it into the consensus: fixed, ambiguous, or one_strand (not)")
+    header.info.add("StrandCheck", 1, "String", "Of mixed positions, whether both strands were checked for both bases: "
+                    "done, few_reads (not done: too few reads on a strand), or overlap (not done: amplicons overlap)")
     header.info.add("FWD", 2, "Integer", "Reads on the forward strand: those with the variant, and all")
     header.info.add("REV", 2, "Integer", "Reads on the reverse strand: those with the variant, and all")
     depths = {name: [0] * contig.length for name, contig in header.contigs.items()}
@@ -135,7 +144,11 @@ def main():
             for r in (indel if is_indel else substitutions)(header, record, frequencies):
                 if r.info["VAF"][0] >= a.min_frequency:
                     fixed = is_indel or r.info["VAF"][0] > a.fixed_frequency
-                    r.info["ConsensusTag"] = "fixed" if fixed else tag_mixed(r, single, a.min_depth, a.min_strand_frequency)
+                    r.info["ConsensusTag"] = "fixed" if fixed else "ambiguous"
+                    if not fixed and a.min_strand_frequency > 0:  # 0 = don't check anywhere
+                        r.info["StrandCheck"] = strand_check(r, single, a.min_depth)
+                        if r.info["StrandCheck"] == "done":
+                            r.info["ConsensusTag"] = tag_mixed(r, a.min_strand_frequency)
                     out.write(r)
 
     with open("mask.txt", "w") as f:

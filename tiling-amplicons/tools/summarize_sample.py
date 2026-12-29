@@ -26,7 +26,7 @@ def write_tsv(path, header, rows):
 
 
 def variants(path):
-    """[segment, position, ref, alt, kind, frequency, depth] of each."""
+    """[segment, position, ref, alt, kind, frequency, depth, strand_check] of each."""
     found = []
     with gzip.open(path, "rt") as f:
         for line in f:
@@ -38,7 +38,8 @@ def variants(path):
                 continue  # an error, that isn't in the genome
             kind = ("mixed" if info["ConsensusTag"] == "ambiguous" else "substitution" if len(ref) == len(alt)
                     else "deletion" if len(ref) > len(alt) else "insertion")
-            found.append([segment, int(position), ref, alt, kind, f"{float(info['VAF']):.3f}", info["DP"]])
+            found.append([segment, int(position), ref, alt, kind, f"{float(info['VAF']):.3f}", info["DP"],
+                          info.get("StrandCheck", "-")])
     return found
 
 
@@ -59,7 +60,7 @@ def main():
         reads = json.load(f)["summary"]["after_filtering"]["total_reads"]
     row = {"sample": a.id, "qc": "fail", "qc_notes": "no reads of the virus", "read_pairs": reads // 2,
            **dict.fromkeys(["genome_covered", "mean_depth", "amplicons_low", "substitutions", "insertions",
-                            "deletions", "mixed_positions"], "NA")}
+                            "deletions", "mixed_positions", "strand_check_skipped"], "NA")}
     found, amplicons = [], []
     if a.vcf:
         depths = [int(r["depth"]) for r in read_tsv(a.coverage)]
@@ -78,10 +79,11 @@ def main():
             else f"{note}, better {a.warn_covered:g}%" if covered < a.warn_covered else "-",
             genome_covered=f"{covered:.2f}", mean_depth=round(sum(depths) / len(depths)), amplicons_low=len(low),
             substitutions=kinds.count("substitution"), insertions=kinds.count("insertion"),
-            deletions=kinds.count("deletion"), mixed_positions=kinds.count("mixed"))
+            deletions=kinds.count("deletion"), mixed_positions=kinds.count("mixed"),
+            strand_check_skipped=sum(v[7] == "few_reads" for v in found))
 
     write_tsv("summary.tsv", row.keys(), [row.values()])
-    write_tsv("variants.tsv", ["sample", "segment", "position", "ref", "alt", "kind", "frequency", "depth"],
+    write_tsv("variants.tsv", ["sample", "segment", "position", "ref", "alt", "kind", "frequency", "depth", "strand_check"],
               [[a.id] + v for v in found])
     write_tsv("amplicons.tsv", ["sample", "amplicon", "start", "end", "read_pairs"], [[a.id] + r for r in amplicons])
 
