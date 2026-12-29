@@ -144,6 +144,9 @@ the `adviso-compare` on your `PATH`, or else runs version 1.0.0 with
 | ERR7375698: 2, 210 and 15451 not found | The published genome is from all of the reads. Of the fifth used here, at most one covers these positions |
 | ERR7375698: 3738 and 7400 unexpected | Mixed positions, where 21% of the reads have another base: just over the limit of 20% |
 
+Of the six mixed positions of ERR7375698, both strands were checked at two. Three have too few reads on a strand (76, 78 and 7400),
+and one is where amplicons overlap (3738).
+
 ### The check for both strands
 
 Some mixed positions are errors of the sequencing: only the reads of one strand have the second base, although

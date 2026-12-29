@@ -7,7 +7,7 @@ metadata:
   description: The same quality and counts, with coverage and depth within 1%
 fields:
   record_key: [sample]
-  in_scope: [sample, qc, genome_covered, mean_depth, amplicons_low, substitutions, insertions, deletions, mixed_positions]
+  in_scope: [sample, qc, genome_covered, mean_depth, amplicons_low, substitutions, insertions, deletions, mixed_positions, strand_check_skipped]
   definitions:
     sample:
       source_fields: {reference: sample, query: sample}
@@ -63,6 +63,12 @@ fields:
       comparator: {name: typed_exact}
     mixed_positions:
       source_fields: {reference: mixed_positions, query: mixed_positions}
+      required: {reference: true, query: true}
+      logical_type: string
+      null_policy: {allowed: false, nulls_equal: false}
+      comparator: {name: typed_exact}
+    strand_check_skipped:
+      source_fields: {reference: strand_check_skipped, query: strand_check_skipped}
       required: {reference: true, query: true}
       logical_type: string
       null_policy: {allowed: false, nulls_equal: false}
